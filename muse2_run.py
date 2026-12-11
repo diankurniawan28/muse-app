@@ -250,9 +250,10 @@ def age_flow(c, resp):
         for ep in cands:
             try:
                 with open(photo, "rb") as fh:
-                    up = c.s.post(BASE + ep, impersonate=c.fp, headers=c._h(HEADERS_JSON),
-                                  files={"file": ("selfie.jpg", fh, "image/jpeg")},
-                                  data={"kind": "SELFIE_PHOTO", "upload_type": "SELFIE_PHOTO"})
+                    data = fh.read()
+                mp = {"file": ("selfie.jpg", data, "image/jpeg")}
+                up = c.s.post(BASE + ep, impersonate=c.fp, headers=c._h(HEADERS_JSON),
+                              multipart=mp)
                 LOG("upload " + ep + " " + str(up.status_code) + " " + up.text[:220])
                 if up.status_code in (200, 201):
                     break
@@ -339,6 +340,32 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "age2":
+        LOG("=== acc3 AGE2 email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        r = c.s.post(BASE + "/api/auth/native/restart", impersonate=c.fp,
+                     headers=c._h(HEADERS_JSON), data=json.dumps({"resume": True}))
+        try:
+            d = r.json() or {}
+        except Exception:
+            d = {}
+        if d.get("csrf_token"):
+            c.csrf = d["csrf_token"]
+        accs = d.get("saved_accounts") or []
+        LOG("restart " + str(r.status_code) + " saved=" + json.dumps(accs)[:300])
+        if accs:
+            aid = (accs[0] or {}).get("account_id") or (accs[0] or {}).get("id")
+            if aid:
+                body = {"account_id": str(aid), "remember_device": True,
+                        "supports_muse_link_transparency": True}
+                sr = c.s.post(BASE + "/api/auth/native/select-account", impersonate=c.fp,
+                              headers=c._auth_headers(), data=json.dumps(body))
+                LOG("select-account " + str(sr.status_code) + " " + sr.text[:300])
+                save_state(c, "selected2")
+        age_flow(c, None)
+        return
+
     if MODE == "agefull":
         LOG("=== acc3 AGEFULL email=" + EMAIL)
         c.open_home()
