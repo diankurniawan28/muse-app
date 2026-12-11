@@ -36,63 +36,29 @@ def close_modals(page):
                 except Exception:
                     pass
 
-LOG("=== fetch files run")
+LOG("=== trusted network probe")
 cookies = json.load(open(STATE + "/cookies.json"))
 ck = [{"name": x["name"], "value": x["value"], "domain": x["domain"], "path": x.get("path") or "/"} for x in cookies["cookies"] if "muse" in (x.get("domain") or "")]
 
-def grab(ctx, page, url, out):
-    r = ctx.request.get(url, max_retries=2)
-    LOG("get " + out + " " + str(r.status) + " len=" + str(len(r.body())))
-    if r.status == 200:
-        b = r.body()
-        if b[:4] == b"PK\x03\x04":
-            open(out, "wb").write(b)
-            LOG("saved " + out + " size=" + str(len(b)))
-            return True
-        LOG("not zip: " + repr(b[:40]))
-    return False
-
 try:
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(PROFILE, headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"], locale="en-US", viewport={"width": 1440, "height": 900})
+        ctx = p.chromium.launch_persistent_context(PROFILE, headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"], locale="en-US", viewport={"width": 1440, "height": 1200})
         ctx.add_cookies(ck)
         page = ctx.new_page()
-        page.goto("https://muse.ai/", wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(20000)
-        close_modals(page)
-        page.wait_for_timeout(3000)
-
-        links = page.evaluate("""() => {
-          const want = ['muse-paralel-v4.0.apk', 'muse-paralel-sumber.zip'];
-          const found = {};
-          for (const a of document.querySelectorAll('a[href]')) {
-            const h = a.href || '';
-            for (const w of want) if (h.includes(w)) found[w] = h;
-          }
-          for (const w of want) {
-            if (found[w]) continue;
-            const el = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent && e.textContent.trim() === w);
-            if (!el) continue;
-            let p = el;
-            for (let i = 0; i < 8 && p.parentElement; i++) {
-              p = p.parentElement;
-              const a = p.querySelector && p.querySelector('a[href]');
-              if (a && a.href) { found[w] = a.href; break; }
-            }
-          }
-          return found;
-        }""")
-        LOG("links " + json.dumps(links)[:800])
-        ok = True
-        if "muse-paralel-v4.0.apk" in links:
-            ok = grab(ctx, page, links["muse-paralel-v4.0.apk"], "muse-paralel-v4.0.apk") and ok
-        else:
-            LOG("apk link missing"); ok = False
-        if "muse-paralel-sumber.zip" in links:
-            grab(ctx, page, links["muse-paralel-sumber.zip"], "muse-paralel-sumber.zip")
+        for name, url in (("trusted", "https://muse.ai/subscriptions?settings_tab=trusted-network"),
+                          ("shared", "https://muse.ai/shared-agents")):
+            page.goto(url, wait_until="domcontentloaded", timeout=90000)
+            page.wait_for_timeout(15000)
+            close_modals(page)
+            page.wait_for_timeout(2000)
+            txt = page.evaluate("() => document.body.innerText")
+            write(name + ".txt", txt)
+            page.screenshot(path=name + ".png", full_page=True)
+            LOG(name + " " + page.url + " len=" + str(len(txt)))
+            LOG(name + " text: " + txt[:700].replace("\n", " | "))
         ctx.close()
-    write("result.txt", json.dumps({"ok": ok}))
+    write("result.txt", "ok")
 except Exception as e:
     LOG("ERR " + type(e).__name__ + " " + str(e)[:400])
     write("result.txt", "error")
-git_final("state: files fetched")
+git_final("state: trusted probed")

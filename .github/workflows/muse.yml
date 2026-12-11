@@ -48,6 +48,8 @@ jobs:
             run.log
             *.apk
             *.zip
+            *.png
+            *.html
           if-no-files-found: ignore
       - name: Commit
         if: always()
