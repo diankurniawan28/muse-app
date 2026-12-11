@@ -1,5 +1,15 @@
 """Pendaftaran akun Muse kedua (protocol-only, tanpa browser).
 
+Mode (env MUSE_MODE):
+  start    -> alur penuh: kirim OTP baru, tunggu otp2.txt, confirm.
+  resume   -> pakai cookie/csrf dari state cache, langsung confirm OTP.
+  complete -> pakai state, hanya ulang register-completion (ganti identitas).
+
+
+Mode:
+  MUSE_RESUME=1 -> pakai cookie/csrf dari state cache, langsung confirm OTP.
+  default       -> alur penuh: kirim OTP baru, tunggu otp2.txt, confirm.
+
 OTP diambil dari file otp2.txt di branch main (boleh base64 atau 6 digit polos).
 Semua data sesi disimpan di /tmp/state, TIDAK di repo (repo publik).
 """
@@ -9,24 +19,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from musepy.client import MuseClient, MuseError, BASE
 
 EMAIL = os.environ.get("MUSE_EMAIL", "raven112390@gmail.com")
-DOB = os.environ.get("MUSE_DOB", "1995-01-15")
-FIRST = os.environ.get("MUSE_FIRST", "Dian")
-LAST = os.environ.get("MUSE_LAST", "Kurniawan")
+DOB = os.environ.get("MUSE_DOB", "1997-06-12")
+FIRST = os.environ.get("MUSE_FIRST", "Raven")
+LAST = os.environ.get("MUSE_LAST", "Pratama")
 STATE_DIR = "/tmp/state"
-
+MODE = os.environ.get("MUSE_MODE") or ("resume" if os.environ.get("MUSE_RESUME") == "1" else "start")
 
 def LOG(msg):
     os.makedirs(STATE_DIR, exist_ok=True)
     with open(STATE_DIR + "/debug2.log", "a") as f:
         f.write(time.strftime("[%H:%M:%S] ") + str(msg) + "\n")
 
-
 def write(p, s):
     open(p, "w").write(s)
 
-
 def save_state(c, tag):
-    """Simpan cookies ke /tmp/state saja (nanti di-cache Actions, bukan di repo)."""
     os.makedirs(STATE_DIR, exist_ok=True)
     data = {
         "cookies": [{"name": x.name, "value": x.value, "domain": x.domain, "path": x.path}
@@ -39,34 +46,61 @@ def save_state(c, tag):
         json.dump(data, f)
     LOG("state saved " + tag + " cookies=" + str(len(data["cookies"])))
 
+def load_state(c):
+    p = STATE_DIR + "/acc2_cookies.json"
+    if not os.path.exists(p):
+        raise MuseError("state cache kosong")
+    d = json.load(open(p))
+    ok = 0
+    for ck in d.get("cookies") or []:
+        name, val = ck.get("name"), ck.get("value")
+        dom, pth = ck.get("domain") or "", ck.get("path") or "/"
+        for fn in (
+            lambda: c.s.cookies.set(name, val, domain=dom, path=pth),
+            lambda: c.s.cookies.jar.set(name, val, dom, pth),
+        ):
+            try:
+                fn()
+                ok += 1
+                break
+            except Exception:
+                continue
+    c.csrf = d.get("csrf")
+    LOG("state loaded cookies=" + str(ok) + " csrf=" + str(bool(c.csrf)))
+
+def read_otp(path="otp2.txt"):
+    try:
+        subprocess.run(["git", "fetch", "--depth=1", "origin", "main"],
+                       capture_output=True, text=True, timeout=40, stdin=subprocess.DEVNULL)
+        r = subprocess.run(["git", "show", "FETCH_HEAD:" + path],
+                           capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+        txt = r.stdout.strip()
+    except Exception as e:
+        LOG("read err " + type(e).__name__ + " " + str(e)[:100])
+        return None
+    try:
+        dec = base64.b64decode(txt).decode().strip()
+    except Exception:
+        dec = ""
+    for cand in (dec, txt):
+        if re.fullmatch(r"\d{6}", cand or ""):
+            return cand
+    return None
 
 def poll_otp(timeout=600, path="otp2.txt"):
     start = time.time()
     n = 0
     while time.time() - start < timeout:
         n += 1
-        try:
-            subprocess.run(["git", "fetch", "--depth=1", "origin", "main"],
-                           capture_output=True, text=True, timeout=40, stdin=subprocess.DEVNULL)
-            r = subprocess.run(["git", "show", "FETCH_HEAD:" + path],
-                               capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
-            txt = r.stdout.strip()
-            try:
-                dec = base64.b64decode(txt).decode().strip()
-            except Exception:
-                dec = txt
-            if n % 5 == 1:
-                LOG("poll n=" + str(n) + " raw=" + repr(txt[:40]))
-            for cand in (dec, txt):
-                if re.fullmatch(r"\d{6}", cand or ""):
-                    LOG("GOT_OTP " + cand)
-                    return cand
-        except Exception as e:
-            LOG("poll err n=" + str(n) + " " + type(e).__name__ + " " + str(e)[:100])
+        code = read_otp(path)
+        if code:
+            LOG("GOT_OTP " + code)
+            return code
+        if n % 5 == 1:
+            LOG("poll n=" + str(n))
         time.sleep(6)
     LOG("poll timeout")
     return None
-
 
 def select_account(c, account_id):
     body = {"account_id": str(account_id), "remember_device": True,
@@ -76,41 +110,7 @@ def select_account(c, account_id):
     LOG("select-account " + str(r.status_code) + " " + r.text[:300])
     return r
 
-
-def main():
-    LOG("=== acc2 start email=" + EMAIL)
-    c = MuseClient(impersonate="chrome131", lang="ja")
-    c.open_home()
-    LOG("open_home ok")
-    c.restart()
-    c.send_otp(EMAIL)
-    LOG("OTP_SENT (menunggu otp2.txt)")
-    save_state(c, "otp_sent")
-
-    code = poll_otp()
-    if not code:
-        write("result.txt", "otp_timeout")
-        return
-
-    resp = c.confirm_otp(code)
-    LOG("CONFIRM " + json.dumps(resp)[:600])
-    save_state(c, "otp_confirmed")
-    state = (resp or {}).get("registration_state", "")
-
-    if state == "account_selection_required":
-        accs = resp.get("accounts") or []
-        LOG("accounts=" + json.dumps(accs)[:300])
-        if accs:
-            r = select_account(c, accs[0].get("account_id"))
-            if r.status_code == 200:
-                sel = r.json()
-                state = (sel or {}).get("registration_state", "")
-                save_state(c, "selected")
-    elif state == "completion_required":
-        c.register_completion(DOB, FIRST, LAST)
-        LOG("REGISTERED")
-        save_state(c, "registered")
-
+def finish(c, state):
     live = False
     for _ in range(3):
         t = c.accept_tos()
@@ -136,7 +136,67 @@ def main():
     save_state(c, "final")
     write("result.txt", json.dumps({"email": EMAIL, "state": state, "live": live,
                                     "vm": vm, "at": time.strftime("%H:%M:%S")}))
+    LOG("DONE live=" + str(live))
 
+def after_otp(c, code):
+    resp = c.confirm_otp(code)
+    LOG("CONFIRM " + json.dumps(resp)[:600])
+    save_state(c, "otp_confirmed")
+    state = (resp or {}).get("registration_state", "")
+
+    if state == "account_selection_required":
+        accs = resp.get("accounts") or []
+        LOG("accounts=" + json.dumps(accs)[:300])
+        if accs:
+            r = select_account(c, accs[0].get("account_id"))
+            if r.status_code == 200:
+                sel = r.json()
+                state = (sel or {}).get("registration_state", "")
+                save_state(c, "selected")
+    elif state == "completion_required":
+        c.register_completion(DOB, FIRST, LAST)
+        LOG("REGISTERED")
+        save_state(c, "registered")
+
+    live = False
+    finish(c, state)
+
+def main():
+    c = MuseClient(impersonate="chrome131", lang="ja")
+    if MODE == "complete":
+        LOG("=== acc2 COMPLETE email=" + EMAIL + " " + FIRST + " " + LAST + " " + DOB)
+        c.open_home()
+        load_state(c)
+        data = c.register_completion(DOB, FIRST, LAST)
+        LOG("REGISTERED " + json.dumps(data)[:500])
+        save_state(c, "registered")
+        finish(c, "completed")
+        return
+    if MODE == "resume":
+        LOG("=== acc2 RESUME email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        code = read_otp()
+        if not code:
+            write("result.txt", "no_otp_in_repo")
+            LOG("no otp in repo")
+            return
+        after_otp(c, code)
+        return
+
+    LOG("=== acc2 start email=" + EMAIL)
+    c.open_home()
+    LOG("open_home ok")
+    c.restart()
+    c.send_otp(EMAIL)
+    LOG("OTP_SENT (menunggu otp2.txt)")
+    save_state(c, "otp_sent")
+
+    code = poll_otp()
+    if not code:
+        write("result.txt", "otp_timeout")
+        return
+    after_otp(c, code)
 
 try:
     main()
@@ -147,12 +207,12 @@ except Exception as e:
     except Exception:
         pass
 finally:
-    # commit hasil (tanpa cookie) supaya bisa dibaca dari luar
     try:
         subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
         subprocess.run(["git", "config", "user.name", "muse-bot"], check=True)
+        if os.path.exists("otp2.txt"):
+            subprocess.run(["git", "rm", "--cached", "-q", "otp2.txt"], check=False)
         subprocess.run(["git", "add", "result.txt"], check=True)
-        subprocess.run(["git", "rm", "--cached", "-q", "otp2.txt"], check=True)
         subprocess.run(["git", "commit", "-m", "state: acc2", "--allow-empty"], check=True)
         subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
                        capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
