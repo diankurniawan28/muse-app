@@ -1,0 +1,36 @@
+name: muse
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guard
+        id: g
+        run: |
+          MSG=$(git log -1 --pretty=%B)
+          echo "msg=$MSG" >> "$GITHUB_OUTPUT"
+      - name: Run
+        if: contains(steps.g.outputs.msg, '[muse]')
+        env:
+          MUSE_PASS: ${{ secrets.MUSE_PASS }}
+        run: |
+          pip install playwright > pip.log 2>&1 || true
+          python -m playwright install --with-deps chromium > playwright.log 2>&1 || true
+          python hatch_run.py > run.log 2>&1 || true
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "muse-bot"
+          git add -A
+          git commit -m "state: run" --allow-empty || true
+          git pull --rebase --autostash origin main || true
+          git push || true
