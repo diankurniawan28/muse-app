@@ -1,1 +1,7 @@
 -
+[06:14:12] === run start
+[06:14:12] seeded from state.bin
+[06:14:48] ERR TimeoutError Locator.wait_for: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator("textarea[aria-label=\"Message\"]") to be visible
+
