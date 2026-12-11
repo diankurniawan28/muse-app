@@ -284,11 +284,6 @@ def main():
         LOG("=== acc3 AGE email=" + EMAIL)
         c.open_home()
         load_state(c)
-        try:
-            c.restart(resume=True)
-            LOG("csrf disegarkan")
-        except Exception as e:
-            LOG("restart err " + str(e)[:120])
         status = c.s.get(BASE + "/api/hatch/age-verification/status",
                          impersonate=c.fp, headers=c._h(HEADERS_GET))
         LOG("status " + str(status.status_code) + " " + status.text[:300])
