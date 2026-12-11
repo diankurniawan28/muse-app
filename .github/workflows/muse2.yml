@@ -17,7 +17,9 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
-          if echo "$MSG" | grep -qi "agetest"; then
+          if echo "$MSG" | grep -qi "jsdumptest"; then
+            echo "mode=jsdump" >> "$GITHUB_OUTPUT"
+          elif echo "$MSG" | grep -qi "agetest"; then
             echo "mode=age" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -qi "probetest"; then
             echo "mode=probe" >> "$GITHUB_OUTPUT"
@@ -38,6 +40,12 @@ jobs:
           path: /tmp/state
           key: muse2-state-${{ github.run_id }}
           restore-keys: muse2-state-
+      - name: Media
+        if: contains(steps.g.outputs.msg, '[muse2]')
+        continue-on-error: true
+        run: |
+          git clone --depth=1 "https://x-access-token:${{ secrets.MUSE_MEDIA_TOKEN }}@github.com/diankurniawan28/muse-media.git" /tmp/media >/dev/null 2>&1 || true
+          ls /tmp/media | head -5 || true
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:
@@ -46,6 +54,8 @@ jobs:
           MUSE_LAST: Pratama
           MUSE_DOB: "1994-09-23"
           MUSE_FP: chrome136
+          MUSE_MEDIA: /tmp/media
+          MUSE_MEDIA_URL: http://77.216.146.14:18099/x-KhvjCyDk6KK29hqiOWZdaDd4e2om/
           MUSE_MODE: ${{ steps.g.outputs.mode }}
         run: |
           python -m pip install --quiet curl_cffi

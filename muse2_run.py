@@ -280,6 +280,40 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "jsdump":
+        LOG("=== jsdump route chunks")
+        mu = os.environ.get("MUSE_MEDIA_URL")
+        if mu:
+            for name in ("photo.jpg", "video.mp4"):
+                try:
+                    r = c.s.get(mu + name, impersonate=c.fp, timeout=30)
+                    LOG("media " + name + " " + str(r.status_code) + " bytes=" + str(len(r.content)))
+                except Exception as e:
+                    LOG("media err " + name + " " + type(e).__name__ + " " + str(e)[:80])
+        import re as _re
+        found = []
+        pages = ["/onboarding", "/", "/verify"]
+        seen = set()
+        for pg in pages:
+            r = c.s.get(BASE + pg, impersonate=c.fp, headers=c._h(HEADERS_HTML))
+            LOG(pg + " " + str(r.status_code) + " len=" + str(len(r.text)))
+            for u in _re.findall(r"/_next/static/immutable/[A-Za-z0-9_./~-]+\.js", r.text):
+                if u in seen:
+                    continue
+                seen.add(u)
+                try:
+                    js = c.s.get(BASE + u, impersonate=c.fp).text
+                except Exception:
+                    continue
+                for kw in ("age-verification", "age_verification", "SELFIE_VIDEO"):
+                    if kw in js:
+                        found.append(u + " :: " + kw)
+                        for m in _re.findall(r".{80}" + kw + r".{240}", js)[:3]:
+                            found.append("   " + m.replace("\n", " ")[:320])
+        LOG("chunks scanned=" + str(len(seen)) + " hits=" + str(len(found)))
+        write("result.txt", "\n".join(found)[:6000] or "no hits")
+        return
+
     if MODE == "age":
         LOG("=== acc3 AGE email=" + EMAIL)
         c.open_home()
