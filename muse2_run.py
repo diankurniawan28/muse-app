@@ -181,6 +181,33 @@ def probe_state(c):
     LOG("probe " + json.dumps(out)[:400])
     return out
 
+def wait_code(c, total=1200, refresh_after=420):
+    """Tunggu otp2.txt. Kalau csrf mendekati kedaluwarsa, restart+send_otp ulang."""
+    sent_at = time.time()
+    start = time.time()
+    n = 0
+    while time.time() - start < total:
+        n += 1
+        code = read_otp()
+        if code:
+            LOG("GOT_OTP " + code + " (csrf umur " + str(int(time.time() - sent_at)) + "s)")
+            return code
+        if time.time() - sent_at > refresh_after:
+            LOG("csrf mau basi, kirim ulang OTP + csrf baru")
+            try:
+                c.restart()
+                c.send_otp(EMAIL)
+                save_state(c, "otp_resent")
+                sent_at = time.time()
+                LOG("OTP ulang terkirim")
+            except Exception as e:
+                LOG("refresh err " + type(e).__name__ + " " + str(e)[:120])
+        if n % 5 == 1:
+            LOG("poll n=" + str(n))
+        time.sleep(6)
+    LOG("poll timeout")
+    return None
+
 def confirm_flow(c, code):
     """confirm OTP; kalau csrf/sesi basi, segarkan lewat restart(resume) lalu ulangi."""
     last = None
@@ -191,7 +218,7 @@ def confirm_flow(c, code):
             msg = str(e)[:160]
             LOG("confirm attempt " + str(attempt) + " gagal: " + msg)
             last = e
-            if "csrfFailed" in msg or "invalidRequest" in msg:
+            if "csrfFailed" in msg and MODE != "start":
                 try:
                     c.restart(resume=True)
                     LOG("csrf disegarkan attempt " + str(attempt))
@@ -311,7 +338,7 @@ def main():
     LOG("OTP_SENT (menunggu otp2.txt)")
     save_state(c, "otp_sent")
 
-    code = poll_otp()
+    code = wait_code(c)
     if not code:
         write("result.txt", "otp_timeout")
         return
