@@ -33,7 +33,18 @@ def curl(url, path):
 
 
 def to_y4m(src, dst, w=480):
-    r = subprocess.run(["ffmpeg", "-y", "-i", src,
+    exe = None
+    from shutil import which
+    exe = which("ffmpeg")
+    if not exe:
+        try:
+            import imageio_ffmpeg
+            exe = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception as e:
+            LOG("no ffmpeg: " + str(e)[:120])
+    if not exe:
+        return None
+    r = subprocess.run([exe, "-y", "-i", src,
                         "-vf", "scale=%d:-2,format=yuv420p" % w,
                         "-r", "15", "-an", dst],
                        capture_output=True, text=True)
