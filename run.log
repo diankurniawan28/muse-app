@@ -1,0 +1,7 @@
+[main d5a3809] state: error
+ 7 files changed, 298 insertions(+), 2 deletions(-)
+ create mode 100644 pip.log
+ create mode 100644 playwright.log
+ create mode 100644 run.log
+ delete mode 100644 seed_key.txt
+ delete mode 100644 state.bin
