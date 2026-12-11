@@ -1,1 +1,1 @@
-ok
+error: MuseError: confirm-otp 403: {"type":"csrfFailed","title":"Request blocked","detail":"Refresh the page and try again.","status":403}
