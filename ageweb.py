@@ -1,8 +1,8 @@
 """
 Verifikasi umur Muse lewat browser asli: chromium + webcam virtual (video selfie sendiri).
 Mode:
-  webdiag -> buka muse.ai dengan cookie akun 3, dump UI.
-  webage  -> jalankan alur verifikasi selfie otomatis sampai status berubah.
+  webdiag -> buka muse.ai dengan cookie akun 3, dump UI + log semua /api/.
+  webage  -> sama, tapi kalau layar verifikasi muncul langsung jalankan alur selfie.
 """
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,13 +13,14 @@ LOG_PATH = STATE + "/debug_web.log"
 MODE = os.environ.get("MUSE_MODE", "webdiag")
 BASE = "https://muse.ai"
 SAFE_BTNS = ["Continue", "Start", "Allow", "Begin", "Next", "Got it", "Done",
-             "Submit", "Upload", "Record", "Try again", "I agree", "Agree"]
+             "Submit", "Upload", "Record", "Try again", "I agree", "Agree",
+             "Enable camera", "Turn on camera", "Start recording"]
 
 
 def LOG(msg):
     os.makedirs(STATE, exist_ok=True)
     with open(LOG_PATH, "a") as f:
-        f.write(time.strftime("%H:%M:%S ") + str(msg)[:900] + "\n")
+        f.write(time.strftime("%H:%M:%S ") + str(msg)[:600] + "\n")
 
 
 def write(p, s):
@@ -108,7 +109,7 @@ def dump(page, tag, shot=True):
             page.screenshot(path=tag + ".png", full_page=False)
         except Exception:
             pass
-    LOG(tag + " url=" + page.url + " text=" + txt[:400].replace("\n", " | "))
+    LOG(tag + " url=" + page.url + " text=" + txt[:300].replace("\n", " | "))
 
 
 def status(page):
@@ -168,25 +169,43 @@ def main():
         install_cookies(ctx, ck)
         page = ctx.new_page()
         page.set_default_timeout(45000)
-        page.on("console", lambda m: LOG("console " + m.type + " " + m.text[:250]))
-        page.on("request", lambda r: LOG("REQ " + r.method + " " + r.url[:140])
-                if "age-verification" in r.url else None)
-        page.on("response", lambda r: LOG("RESP " + str(r.status) + " " + r.url[:140])
-                if "age-verification" in r.url else None)
+
+        def on_resp(r):
+            if "/api/" in r.url:
+                body = ""
+                try:
+                    if r.status >= 300 or "age-verification" in r.url:
+                        body = r.text()[:180].replace("\n", " ")
+                except Exception:
+                    pass
+                LOG("RESP " + str(r.status) + " " + r.url.replace(BASE, "")[:90] + " " + body)
+
+        page.on("response", on_resp)
+        page.on("console", lambda m: LOG("console " + m.type + " " + m.text[:160])
+                if m.type in ("error", "warning") else None)
 
         page.goto(BASE, wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(10000)
+        page.wait_for_timeout(12000)
         dump(page, "webage_0")
         LOG("status0 " + str(status(page)))
 
-        if MODE == "webdiag":
+        txt = (page.evaluate("() => document.body.innerText") or "").lower()
+        if "confirm your age" not in txt:
+            LOG("bukan layar verifikasi, berhenti di sini")
+            try:
+                page.goto(BASE + "/access/verification", wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(8000)
+                dump(page, "webage_direct")
+                LOG("status_direct " + str(status(page)))
+            except Exception as e:
+                LOG("direct err " + str(e)[:120])
             save_cookies(ctx)
-            write("result.txt", "webdiag selesai")
+            write("result.txt", "webage: layar verifikasi tidak muncul")
             ctx.close()
             b.close()
             return
 
-        # mode webage: masuk alur selfie
+        # layar verifikasi ada: masuk alur selfie
         try:
             page.get_by_role("button", name="Take a video selfie").click(timeout=8000)
             LOG("klik Take a video selfie")
@@ -202,10 +221,10 @@ def main():
         LOG("status1 " + str(status(page)))
 
         done = False
-        for i in range(40):
+        for i in range(30):
             btns = buttons(page)
             if btns:
-                LOG("w" + str(i) + " buttons=" + json.dumps(btns)[:600])
+                LOG("w" + str(i) + " buttons=" + json.dumps(btns)[:400])
             clicked = click_safe(page, "w" + str(i))
             if not clicked:
                 try:
@@ -213,14 +232,14 @@ def main():
                     LOG("w" + str(i) + " text=" + t[:260].replace("\n", " | "))
                 except Exception:
                     pass
-            page.wait_for_timeout(2500)
-            if i % 5 == 4:
+            page.wait_for_timeout(4000)
+            if i % 6 == 5:
                 try:
                     page.screenshot(path="webage_w%d.png" % i)
                 except Exception:
                     pass
             st = str(status(page))
-            if '"state":"PENDING"' in st or '"state":"VERIFIED"' in st or '"state":"APPROVED"' in st or '"state":"PROCESSING"' in st:
+            if any(s in st for s in ('"state":"PENDING"', '"state":"VERIFIED"', '"state":"APPROVED"', '"state":"PROCESSING"')):
                 LOG("STATUS BERUBAH " + st)
                 dump(page, "webage_final")
                 done = True
