@@ -24,12 +24,13 @@ def write(p, s):
     open(p, "w", encoding="utf-8").write(s)
 
 
-def curl(url, path):
-    r = subprocess.run(["curl", "-sL", "-m", "180", "-o", path, url],
+def curl(url, path, minsize=10000):
+    r = subprocess.run(["curl", "-sL", "-m", "180", "--retry", "6",
+                        "--retry-all-errors", "--retry-delay", "2", "-o", path, url],
                        capture_output=True, text=True)
     size = os.path.getsize(path) if os.path.exists(path) else -1
     LOG("curl " + path + " rc=" + str(r.returncode) + " size=" + str(size))
-    return path if size > 10000 else None
+    return path if size > minsize else None
 
 
 def to_y4m(src, dst, w=480):
@@ -59,10 +60,16 @@ def load_cookies():
     d = json.load(open(STATE + "/acc2_cookies.json"))
     out = []
     for x in d.get("cookies") or []:
-        out.append({"name": x["name"], "value": x["value"],
-                    "domain": x.get("domain") or ".muse.ai",
-                    "path": x.get("path") or "/"})
-    LOG("cookies loaded=" + str(len(out)) + " names=" + ",".join(c["name"] for c in out))
+        dom = x.get("domain") or ".muse.ai"
+        if "muse" not in dom:
+            LOG("skip cookie " + x["name"] + " dom=" + dom)
+            continue
+        ck = {"name": x["name"], "value": x["value"],
+              "domain": dom, "path": x.get("path") or "/"}
+        if ck["name"].startswith("__Host-"):
+            ck["secure"] = True
+        out.append(ck)
+    LOG("cookies loaded=" + str(len(out)) + " names=" + ",".join(c["name"] + "@" + c["domain"] for c in out))
     return out
 
 
@@ -142,13 +149,20 @@ def main():
     video = os.environ.get("MUSE_VIDEO_URL") or ""
     y4m = None
     if video:
-        src = curl(video, "/tmp/selfie.mp4")
+        src = curl(video, "/tmp/selfie.mp4", 500000)
         if src:
             y4m = to_y4m(src, "/tmp/selfie.y4m")
 
     with sync_playwright() as p:
         b, ctx = make_context(p, y4m)
-        ctx.add_cookies(ck)
+        okc = 0
+        for c in ck:
+            try:
+                ctx.add_cookies([c])
+                okc += 1
+            except Exception as e:
+                LOG("cookie gagal " + c["name"] + " " + str(e)[:120])
+        LOG("cookies terpasang=" + str(okc) + "/" + str(len(ck)))
         page = ctx.new_page()
         page.set_default_timeout(45000)
 
