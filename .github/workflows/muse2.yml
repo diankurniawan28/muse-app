@@ -37,7 +37,10 @@ jobs:
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:
-          MUSE_EMAIL: raven112390@gmail.com
+          MUSE_EMAIL: james701890@gmail.com
+          MUSE_FIRST: James
+          MUSE_LAST: Pratama
+          MUSE_DOB: "1994-09-23"
           MUSE_FP: chrome136
           MUSE_MODE: ${{ steps.g.outputs.mode }}
         run: |
