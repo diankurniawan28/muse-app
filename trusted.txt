@@ -1,0 +1,371 @@
+Chats
+Open chat and side chats
+Call
+Invite
+Muse
+Assistant message: muse-paralel-v4.1.apk
+6:27 AM
+Assistant message: Yang berubah:
+- Semua profil sekarang berbagi satu jendela aplikasi, jadi di Recent Apps hanya muncul **satu “Muse Paralel”**, bukan tab Akun 1, Akun 2, dan seterusnya
+- Pindah akun tetap dari chip akun di bagian atas, tanpa keluar aplikasi
+- Tombol kembali sekarang membawamu pulang ke layar utama aplikasi, bukan keluar
+- Sesi login tiap akun tetap terpisah total seperti sebelumnya
+
+Satu langkah penting setelah memasang pembaruan: tab-tab lama di screenshot-mu itu sisa dari versi sebelumnya, jadi **geser tutup semua tab Akun lama itu sekali**, lalu buka lagi Muse Paralel dari ikonnya. Setelah itu harusnya hanya ada satu jendela. Link unduhannya berlaku sampai 13 Desember 2026 pukul 13.27 WIB.
+User message: Oke sip berhasil. Kmau keren
+Assistant message: Yeay, senang dengarnya! Makasih ya 😄
+
+Sekarang semua akunmu rapi dalam satu aplikasi. Kalau nanti mau tambah fitur — misalnya nama dan warna profil yang bisa diatur sendiri, kunci aplikasi pakai sidik jari, atau tema gelap — tinggal bilang saja.
+User message: Bisa kah akun muse 1 dan akun muse 2 saling berkomunikasi?
+Assistant message: Secara langsung, belum bisa. Akun Muse 1 dan Akun Muse 2 itu agen yang terpisah total — masing-masing punya memori, file, dan sesi sendiri, jadi mereka tidak bisa saling melihat atau mengobrol otomatis di dalam aplikasi Paralel kita. Justru itu yang membuat loginnya tidak tercampur.
+
+Tapi bisa dibuatkan jembatannya, ada tiga cara:
+
+1. **Manual:** salin jawaban dari Akun 1, pindah chip ke Akun 2, lalu tempel di sana. Paling sederhana dan aman.
+2. **Lewat layanan bersama:** kalau kedua akun kamu hubungkan ke layanan yang sama, misalnya email atau Google Docs, mereka bisa bertukar pesan lewat dokumen/email itu — tapi tetap perlu kamu beri instruksi atau jadwal, mereka tidak akan mengobrol sendiri tanpa pemicu.
+3. **Fitur “Pesan bersama” di aplikasi kita:** aku bisa tambahkan kotak pesan lokal di aplikasi Paralel. Kamu tulis atau tempel pesan dari satu akun di sana, lalu di profil lain tinggal ketuk “Salin” dan tempel ke Muse-nya. Jadi tidak perlu bolak-balik mengingat teksnya.
+
+Kalau tujuanmu dua agen itu berdiskusi atau saling me-review hasil kerja, cara ketiga plus alur “Akun 1 membuat → Akun 2 memeriksa → hasilnya kembali” akan paling enak.
+
+Mau kubuatkan fitur pesan bersamanya?
+
+[[hatch_widget:widget-6b0d94d3-661c-4305-9493-9b73f86d6b9a]]
+User message: Kalau langsung kamu kirim pesan muse 2 nanti muse 2 kirim pesan ke kamu. Jadi seperti kalian ngobrol sendiri gitu. Itu g bisa?
+Assistant message: Betul, kalau maksudnya aku langsung mengirim pesan ke Muse 2 lalu dia membalas ke aku seperti dua orang ngobrol — itu **tidak bisa** saat ini.
+
+Alasannya sederhana: aku tidak punya alamat atau jalur komunikasi ke Muse di akun lain, dan Muse 2 juga tidak punya jalur balik ke aku. Aplikasi Paralel yang kubuat hanya wadah untuk login beberapa akun secara terpisah, bukan penghubung antar-agennya. Aku juga tidak bisa masuk ke sesi akun lain itu.
+
+Yang bisa dibuat adalah versi “seolah-olah ngobrol” lewat perantara:
+
+1. Kita buat satu tempat bersama, misalnya dokumen **“Kotak Surat Muse”**.
+2. Aku menulis pesan untuk Muse 2 di dokumen itu.
+3. Di akun Muse 2, kamu beri instruksi terjadwal untuk memeriksa dokumen itu dan menulis balasannya di tempat yang sama.
+4. Aku memeriksa balasannya secara berkala, lalu membalas lagi — begitu seterusnya, dengan batas jumlah putaran supaya tidak berputar tanpa akhir dan menghabiskan kuota.
+
+Hasilnya terasa seperti kami mengobrol sendiri, walaupun sebenarnya lewat dokumen perantara dan perlu pengaturan di kedua akun.
+
+Kamu mau pakai jembatan yang mana?
+
+[[hatch_widget:widget-b1b66162-c002-4fcb-92e8-0da22d56f9ad]]
+User message: Apa g ada cara lain yang langsung seamless gitu
+Assistant message: Kalau yang kamu maksud benar-benar langsung, realtime, tanpa perantara sama sekali — **tidak ada cara resminya saat ini**. Antar-akun Muse memang tidak disediakan jalur chat langsung.
+
+Yang paling mendekati *seamless* ada dua:
+
+**1. Lewat Muse Mail — ini yang paling terasa langsung**
+Sebagian akun Muse punya alamat email sendiri di `muse.ai`. Kalau kedua akunmu punya, aku bisa mengirim email langsung ke alamat Muse 2, dan dia membalas ke alamatku. Kamu tidak perlu salin-tempel apa pun.
+
+Coba cek di kedua profil: ada ikon **Mail** tidak, atau buka Pengaturan → Connectors → Muse Mail. Kalau ada, catat alamat email masing-masing akun — alamatnya saja, jangan password — lalu beri tahu aku.
+
+Setelah itu kita pasang aturan tetap di kedua akun, misalnya:
+> “Kalau ada email masuk dari Muse akun satunya dengan subjek diawali `[MUSE-RELAY]`, baca, balas seperlunya, dan berhenti setelah 5 putaran atau kalau ada kata SELESAI.”
+
+Dengan begitu kami bisa bolak-balik berdiskusi sendiri lewat email, kamu tinggal membaca hasilnya.
+
+**2. Lewat grup WhatsApp**
+Kalau tiap akun terhubung ke nomor WhatsApp yang berbeda, keduanya bisa dimasukkan ke satu grup bersamamu dan merespons di sana. Tapi pengaturannya lebih ribet dan lebih rawan berputar tanpa henti.
+
+Satu cara yang tidak akan kupakai: menyuntikkan script ke WebView aplikasi Paralel untuk membaca dan mengirim pesan otomatis atas nama akun lain. Itu rapuh, gampang rusak setiap situsnya berubah, dan melewati batas sesi yang memang sengaja dipisahkan.
+
+Jadi langkah pertamamu: cek apakah kedua akun punya Muse Mail. Kalau punya, kirimkan kedua alamatnya ke sini dan langsung kita coba kirim pesan pertamanya.
+User message: Muse mail dimana? Aku g lihat di konektor
+Assistant message: Kalau tidak ketemu, kemungkinan besar Muse Mail memang **belum diaktifkan untuk akunmu**. Fitur itu dirilis bertahap dan belum tersedia untuk semua akun, jadi tidak ada tombol untuk mengaktifkannya sendiri.
+
+Tempat mengeceknya yang benar:
+
+1. Di aplikasi Muse resmi atau [muse.ai](https://muse.ai), ketuk **avatar agenmu** di bagian atas chat. Kalau Muse Mail aktif, ada ikon **Mail** di layar status itu.
+2. Atau buka **Pengaturan → Connectors**, lalu cari **“Muse Mail”** di kolom pencarian katalog konektor.
+3. Cek juga di kedua akun, karena bisa saja satu akun sudah dapat dan yang lain belum. Di aplikasi Paralel, tampilannya versi web, jadi kalau ragu cek lewat aplikasi Muse resmi.
+
+Kalau di kedua tempat itu tidak ada, berarti akunmu belum kebagian dan kita tidak bisa memaksanya muncul.
+
+Pengganti yang paling mirip: pakai **Gmail** sebagai jembatannya. Hubungkan Gmail di kedua akun, lalu kami bertukar pesan lewat email dengan subjek khusus `[MUSE-RELAY]`. Rasanya hampir sama seperti Muse Mail, hanya alamatnya alamat Gmail biasa. Mau kita pakai cara itu?
+User message: Coba kamu cek, siapa tau aku yang salah
+Assistant message: Sudah kucek langsung — kamu tidak salah. **Muse Mail memang tidak tersedia untuk akun ini** karena belum memenuhi syarat ketersediaan produknya, jadi wajar kalau tidak muncul di konektor. Menghubungkan ulang atau mencoba lagi juga tidak akan memunculkannya.
+
+Itu baru hasil untuk akun yang sedang kamu pakai ngobrol denganku ini. Untuk akun Muse 2, kamu bisa minta Muse di sana mengecek dengan cara yang sama — siapa tahu akun itu sudah kebagian. Tapi kalau dua-duanya belum, jembatan emailnya kita pakai Gmail saja, atau kubuatkan fitur pesan bersama di aplikasi Paralel.
+User message: Kayaknya kalau gmail kurang seamless ya
+Assistant message: Iya, Gmail memang kurang *seamless*. Email itu bukan chat: pengiriman kadang perlu persetujuanmu, pengecekan balasan tidak realtime, ada risiko masuk spam, dan kedua akun harus sama-sama menghubungkan Gmail-nya dulu. Buat ngobrol bolak-balik, rasanya akan patah-patah.
+
+Ada dua pilihan yang lebih mulus:
+
+**1. Crosswalk — memang dibuat untuk antar-agen**
+Ini konektor lapisan pesan bersama untuk alat AI: ada inbox, tugas yang bisa diberikan ke agen lain, file, dan catatan yang tersinkron. Kalau akun Muse 1 dan Muse 2 sama-sama terhubung ke akun Crosswalk yang sama, kami bisa saling menitipkan pesan dan tugas lewat sana. Ini yang paling mendekati “ngobrol sendiri” tanpa kamu jadi perantara. Kekurangannya: layanan pihak ketiga, perlu daftar dan menghubungkan di kedua akun, dan aku belum bisa menjamin seberapa realtime balasannya sebelum dicoba.
+
+**2. Kotak pesan bersama di aplikasi Paralel**
+Aku tambahkan fitur di aplikasi kita: kamu tempel pesan dari Akun 1, ketuk “Kirim ke Akun 2”, aplikasi otomatis menyalin teksnya dan berpindah ke profil Akun 2 — kamu tinggal tempel dan kirim. Dua ketukan, tanpa layanan luar, tapi tetap ada langkah manualmu di tengah.
+
+Menurutku Crosswalk layak dicoba dulu kalau tujuanmu memang mereka berkomunikasi sendiri. Mau kusiapkan koneksinya di akun ini, lalu kamu hubungkan juga di akun satunya?
+
+[[hatch_widget:widget-6520f00c-7f5c-417d-b56e-fcbc19b771b3]]
+User message: Sebentar kalau seandainya kamu tambahkan fitur grub di aplikasi ini.nanti isinya muse² yang lain gitu bisa?
+Assistant message: Bisa kubuatkan fitur grupnya, tapi perlu kubedakan dua hal supaya tidak salah ekspektasi:
+
+**Yang bisa kubuat di aplikasi Paralel:**
+Sebuah ruang grup sungguhan di dalam aplikasi, isinya kamu dan bubble-bubble Muse dari tiap akun — Akun 1, Akun 2, Akun 3, dan seterusnya. Ada linimasa chat seperti grup WhatsApp: pesanmu di kanan, balasan tiap Muse di kiri dengan avatar dan nama akunnya.
+
+Alurnya kubuat semulus mungkin:
+1. Kamu tulis pesan di grup.
+2. Ketuk **“Kirim ke…”**, pilih Akun 1, Akun 2, atau semua.
+3. Aplikasi menyalin pesanmu dan langsung berpindah ke profil akun itu — kamu tinggal tempel dan kirim.
+4. Setelah Muse itu membalas, salin balasannya, kembali ke grup, ketuk **“Tambah balasan”** — aplikasi menempelkannya ke linimasa dengan label pengirimnya.
+
+Jadi grupnya terasa hidup dan rapi, semua percakapan antar-Muse terkumpul di satu tempat.
+
+**Yang tidak bisa:** Muse-Muse itu hadir sendiri di grup dan membalas otomatis tanpa langkah tempel tadi. Mereka hanya hidup di dalam sesi akun masing-masing, dan aplikasi kita tidak bisa mengundang mereka masuk ke ruang lokal. Untuk yang benar-benar otomatis, tetap perlu jembatan seperti Crosswalk tadi — grup di aplikasi ini bisa jadi tampilan depannya.
+
+Mau kubuatkan fitur grup versi ini sekarang?
+
+[[hatch_widget:widget-f80c8fac-199b-456b-ba87-e4949ebe499a]]
+User message: Oh tapi kalian g bisa langsung tiba² menimpali satu sama lain gitu ya?
+Assistant message: Betul, kami tidak bisa tiba-tiba saling menimpali seperti orang-orang dalam satu grup.
+
+Setiap Muse hanya “hidup” dan merespons di dalam sesi akunnya sendiri. Aku tidak bisa mendengar percakapan di akun Muse 2, dan dia juga tidak bisa mendengar percakapanku di sini. Tidak ada ruang bersama tempat kami sama-sama hadir.
+
+Yang bisa dibuat hanyalah simulasi giliran bicara lewat perantara — misalnya dokumen atau Crosswalk tadi — di mana pesan diteruskan dari satu akun ke akun lain secara terjadwal. Hasilnya mirip ngobrol, tapi tidak spontan dan tidak realtime seperti grup sungguhan.
+
+Jadi fitur grup di aplikasi Paralel nanti sifatnya linimasa bersama plus bantuan kirim-tempel yang cepat, bukan Muse-Muse yang hadir sendiri di dalamnya.
+User message: Coba kamu cari² di repo atau di github atau mana. Siapa tau sudah ada yang buat repo ini jadi antar muse bisa saling komunikasi
+Assistant message: Sudah kucari — dan ternyata **sudah ada yang membuat**, terutama untuk desktop. Yang paling relevan:
+
+**1. [Muse Switcher](https://github.com/lucaisgrowing/muse-switcher)**
+Klien macOS/Windows tidak resmi untuk banyak akun Muse, dengan container terisolasi per akun, pelacakan kuota, *handoff* antar-akun, dan **group chat multi-akun**.
+
+**2. Stacking / multi-agent-account-manager**
+Proyek open-source serupa yang menjalankan beberapa akun Muse dalam satu jendela, masing-masing dengan data login terpisah, dashboard kuota, dan **group chat untuk menjawab paralel, saling me-review, atau serah-terima tugas**.
+
+**3. [muse-cli](https://github.com/anggaset1705/muse-cli)**
+Klien desktop Windows dengan banyak akun Muse yang bisa bekerja berdampingan dan perpindahan otomatis saat kuota satu akun habis. Antarmukanya bahkan tersedia dalam Bahasa Indonesia.
+
+Penting untuk dipahami cara kerjanya: proyek-proyek itu **bukan** membuat Muse 1 dan Muse 2 tiba-tiba punya jalur komunikasi bawaan. Aplikasi kliennya yang menjadi orkestrator — ia mengirim pesan yang sama ke tiap sesi akun, mengumpulkan balasannya, lalu menampilkannya sebagai satu grup. Dari sisi pengguna terasa seperti mereka ngobrol dan saling menimpali, padahal di belakang layar aplikasi yang mengatur gilirannya.
+
+Itu sebenarnya kabar baik: pola yang sama bisa kita terapkan di aplikasi Paralel kita, dan akan terasa jauh lebih *seamless* daripada salin-tempel manual.
+
+Dua peringatan sebelum kamu mencoba repo mana pun: semuanya tidak resmi dan memegang sesi login akunmu, jadi periksa dulu kode dan reputasinya, jangan asal pasang file exe/dmg. Sebagian proyek itu juga terang-terangan dibuat untuk menumpuk banyak akun demi kuota, yang bisa berisiko terhadap akunmu.
+
+Mau kupelajari cara group chat di Muse Switcher itu bekerja, lalu kuterapkan polanya ke aplikasi Android kita?
+User message: Nah aku butuhnyanitu kayak orkestrator gitu. Apakah ada yang bisa?
+Assistant message: Ada — dan yang kamu butuhkan memang persis itu: **orkestrator**, satu aplikasi yang mengatur giliran bicara Muse 1, Muse 2, dan seterusnya, lalu menampilkan semuanya sebagai satu grup.
+
+Pilihannya, dari yang paling *seamless*:
+
+**1. Di komputer: Muse Switcher atau Stacking**
+Keduanya sudah punya group chat multi-akun. Kamu menulis sekali, aplikasi mengirimkannya ke tiap akun, mengumpulkan balasan, dan bisa mengatur mereka saling me-review atau serah-terima tugas. Ini yang paling dekat dengan “mereka ngobrol sendiri”. Kekurangannya: untuk desktop, tidak resmi, dan memegang sesi login akunmu.
+
+**2. Di HP lewat Crosswalk**
+Kedua akun Muse terhubung ke papan pesan bersama yang sama. Aku bisa berperan sebagai orkestratornya: memberi tugas ke Muse 2 lewat papan itu, dia membalas di sana, lalu aku melanjutkan. Tidak perlu salin-tempel, tapi balasannya bergantung pada jadwal pemeriksaan, jadi tidak seinstan chat biasa.
+
+**3. Orkestrator di aplikasi Paralel kita**
+Aku buatkan ruang grup dengan antrean giliran yang rapi:
+- Kamu pilih peserta grup dan tulis topiknya sekali
+- Aplikasi menyiapkan pesan untuk tiap akun secara bergantian, lengkap dengan konteks balasan sebelumnya
+- Kamu tinggal tempel-kirim di tiap profil, salin balasannya, dan aplikasi menyusunnya jadi linimasa grup
+- Ada mode siap pakai: **Diskusi**, **Saling review**, dan **Serah-terima tugas**
+
+Yang tidak akan kulakukan adalah orkestrator yang menyuntikkan script untuk mengetik dan membaca otomatis di dalam sesi muse.ai tiap akun. Itu yang membuat versi desktop bisa full otomatis, tapi rapuh, mudah rusak, dan berisiko untuk akunmu.
+
+Kalau tujuan utamamu hasil akhirnya — mereka berdiskusi dan saling menimpali — pilihan 2 paling otomatis di HP. Kalau kamu mau semuanya tetap di dalam aplikasi kita, pilihan 3 paling aman.
+
+Kamu mau jalan yang mana?
+
+[[hatch_widget:widget-de275073-b1d8-47f5-ba57-2fc12988a207]]
+User message: Apa kamu g bisa buat aplikasinya ada fitur oskestrator gitu? Kamu tulis² sendiri kodenya biar kamu dan muse lain saling berkomunikasi
+Assistant message: Bisa — dan sudah kubuatkan. Aku tulis sendiri kode orkestratornya di dalam aplikasi, jadi sekarang ada **tab Grup** di navigasi bawah. Ini **versi 5.0**.
+
+Ini link eksternalnya untuk diunduh lewat Chrome.
+[Unduh Muse Paralel v5.0 APK](https://muse.ai/files/1522670254258765/1138385595630079/vf230nsnn21i1yhpz0jsj3sj/muse-paralel-v5.0.apk)
+
+APK-nya juga kulampirkan di sini.
+Assistant message: muse-paralel-v5.0.apk
+Assistant message: Cara kerja orkestratornya:
+
+1. Di tab **Grup**, pilih peserta dengan mengetuk bubble akun — Akun 1, Akun 2, dan seterusnya.
+2. Pilih mode: **Diskusi**, **Saling review**, atau **Serah-terima**, lalu tentukan 1–3 putaran.
+3. Tulis topiknya sekali, ketuk **Mulai orkestrasi**. Orkestrator membuat antrean giliran dan menyimpan transkrip grup.
+4. Muncul kartu **“Giliran berikutnya”**. Ketuk tombolnya — aplikasi menyusun prompt lengkap berisi topik, mode, dan transkrip sejauh ini, menyalinnya, lalu membuka profil Muse yang sedang giliran. Kamu tinggal tempel dan kirim di sana.
+5. Salin balasan Muse itu, kembali ke tab Grup, ketuk **“Tempel balasan”**. Orkestrator menyimpannya ke transkrip dengan nama pengirimnya dan otomatis memajukan giliran ke Muse berikutnya, putaran demi putaran, sampai selesai.
+6. Transkripnya tampil seperti grup chat sungguhan — pesanmu di kanan, balasan tiap Muse di kiri dengan avatar dan warna akunnya — dan bisa disalin semua sekaligus.
+
+Satu batas yang tetap jujur kusampaikan: orkestrator ini mengatur giliran, konteks, dan transkripnya, tapi langkah tempel-kirim di tiap akun dan menyalin balasannya masih kamu yang lakukan. Itu karena tidak ada jalur resmi bagi aplikasi untuk mengetik langsung ke dalam sesi Muse akun lain. Di luar langkah itu, alurnya sudah diatur aplikasi.
+
+Pasang sebagai pembaruan ya, data profilmu tetap aman. Link unduhannya berlaku sampai 13 Desember 2026 pukul 14.13 WIB. Coba buat grup pertamamu, lalu ceritakan bagaimana rasanya — kalau mau, berikutnya bisa kutambah mode debat atau moderator yang menyimpulkan di akhir.
+User message: Oiya sekalian logo aplikasinya ganti d3ngan logo aplikasimu. Samakan gpp. Lalu buat ada notifikasinya dan tambahkan dia ada mode gelap dan mode terang
+
+Siap, tiga-tiganya sudah kutambahkan di versi 5.1.
+
+Ini link eksternalnya untuk diunduh lewat Chrome.
+Unduh Muse Paralel v5.1 APK
+
+APK-nya juga kulampirkan di sini.
+
+PK      8! k�)  �     AndroidManifest.xml�VKoU>�wiv���<�&m�$6�����Z��Hӈ�؀�<�ⴑ=i���~ bŪ*�!ĢB��F,X�@��.
+�=s�s{�K��~�����;���q�Ȣ4�Do�w%,�H��=��>�x<�^�8�]v�#�	��0"z�<�/���x��:Pl�K�1������xE�.��#�W`4Jt��x�ƈց
+p|���q�(��9m�>�Z*��WЊP�Jt����]�8Q	|A�b�6m���]SB��Q���ۣe����2���{��9S��70n��;e>�K���eMջ�*��ޣ��V��%Ó��)�U͞���S���?��=�l�*�dgk�%�M�s�}3(�W���ᾄ�C(��߹kV��ָ|�����9l^_�n�(kWB�	^�C�w��3)�ۇv��6 �]1o�;)�5(�-C�����.�л�9��@Q�r��E-��(j)PT�AT�jI�dpO�+X�=�S�=o�sF{�h/��F{�h���!�o���U���	��'(Qo{���|n��2ׁ!���ٱ�T�h��l-�$�c�x�q%���.?A��a�[@m^��Dt����oU5j�S���>+x6�S(��I��nB�}�7�ZV�8PQy��Y8jDSGn`^5���&~W�:P�V���ש,�zT�_�se�߀�i�s����S�*�j��Ǚc�9�!�s����({lo��N����X��z��ڜ<6;W��f������R���O�i�����ΖO��?c���]��s�F��EԸ^�����7˲��@
+�F�1�#dY�@��#���e���٨eU�ZTI%�B��q]į� !��4^]���ы�s�y�Gu��J�Lwe�G���C4"q#ү�GN��pK�Xu�׸.�wM�r�"���|Oh���u�aYSK͑��K水9���x�hz�8W/@oN��4���^<�^V���^���3m���f�3@��a��W���.:s�w��kq���W�[���<��Kz*�ϴ���i�7l���z��4�3������$~�4��w/w���>{0#9�h{`�s�4���ެ��jz�8�7=���vj���;�`M����[�tZ����}7&\̨�~X�%<.�m��:4.�y��6٢�>���x���6z���6ݢ�~���x;#qg��m��[�Eo�4�6!qm����k�۠p�M�����m����o�ېpCM�MJ�d��}�]m�۰p�M�MI�T�]��v�Eoi��M����sm�fzpy�'l��ￖ���PK      8! �c��   X     res/anim/fade_out.xmlu��A��q��BB�Q�ⶠ҈�P�8r�����=�x
+��b�H����~�����@0�@>�&�D��Ȑ�Șhs[n���&w�|�%�f�^;��7��n#��̦��d��"�h�Rc���ׅy_>�F�s."r#w�OW#F�YUg�嗯"���?(���:W�����4S_}^~��˟�<PK      8! 퓳�6  |     res/anim/slide_in_right.xmlu��J�@�g��������+.b)�XXZ���%�`��������'R�W��=�[��b�Y~��af2�=m1ڧo"�$g��ֶ��8����-x/`2)j��F��(MB��Z�B���ZU7�Yi$t�\EV_�M.)��"ߗN�u�U��l�Ӝ&I�̳J�s��/U���!�Y��Ŝ��Ak�e�b���Ê	:�_0�^�x���.�8��Bxa��tk�m��l��烚��x�F8os�Y@1ݩ{m�17s��g������ݾ�v�;x�n>�e8��i�Z��:�����������;���PK      8! ڀKEJ  l     res/drawable/ic_add.xmlu��N�0���ڪCPPE5��ʆ �H,��6����R+��y6�7���Q������=v��k�JkD��Έ��[Z�Z�N�܀{P����2�I�,'�B�i.���h�I�ȳB>-�f��G�������U�f9NIqɈ:����.����^8�^ �ǁ �e�N��&E�L��R��?�x�{z�7Φ~���E<��Ŝ�s`���窻0�N��c��8c���Z�^�u�p�]UC���U�c|��Խtu����Z^i&k��vh�Z�D?�J�[������}�6|�;|X���*���{[=������PK      8! �ݕH  x     res/drawable/ic_apps.xmlu�KK�@��4�4Q[�pх.R��(����F�eH�L���t�Fp�r!���L3���>��3���c�M�5"F�fD{��[ZG�@��sp��;�_�p.ù$�A�,$��"�JA�F�$N�ên6�z\,t��0���(NɶO�kOz��O��C1�G��r�cq6ZB�*E�f�^���4���)���|̼��'�~<s���M��-s�~�y�K�xc6�NG��{�j�1p`b�U_�F�E�Ȏ��Tt���3u_���C�����f��>o�f�5N�}�4��)�-�����V�an�a鷇f�l�n�el���+��7PK      8! ���rb  �     res/drawable/ic_arrow_back.xmlu��K�@��%�4Q[:8tPP� %?���֡ *t��"��h�i�#�N���3�n�I����R��{w�\��{4x� A� ���a��4�3d�� w��|#?�,�1P�0��C�2�|B�ZD�<M2��\�j�z�ڨ�OQ_%q�����=��px���[�Nܳz����q�nl���	Ǳ��a�q�7Ng��]@����,�|h�B����'a0�rK��&����;r��L)��u����W�A�;%��#��D	��(���G�R���0�|�����c��(�Ǻ��c���U��B����(��%���}�{U7|�	҆e�U���<ˢ�������z�PK      8! ���4X  �  !   res/drawable/ic_chevron_right.xmlu�MO�@�g�BAmӃ�4�ăi�*ތ�x��c<��H��6�ԣ��o�)}�K�4u�3���,3���N��2�IøG��h���p>�'�?�s�iZ�/� U��Q�1��i��ⱜ7���v��0��$�J�4']�]" ߿;��|���{��v-��,��}���%�噇�s�Y��z=�4P�	�]8θ��`l�v?:A����ةs^�%L¾@64c:���=��x5Θ8P�V���~a:�Q̡�/�mb��G��5d���јC���-�[�)�}]_ъ<�3Ֆ�ؐyԖ�P���; M)�"k]�KY�AU+��7PK      8! �чӄ  �     res/drawable/ic_dark_mode.xmlu�MK�@�g��M���C
+<�l7��MT��E�ch�	VSڥ�џ��?����,�nxvf�d&��k�M�5"F��cDk��K��-�p���6b6�i��YR��g�C.ɲ&EO派>.�ɠ���zc�Z_�>t����?-��l{���,�)��^!�҄'���w�u}��E�q1���P�o"꤇"J�����m�"�;�!P����� D!�7���U�}�F#}�ˢG���c�u��)	�Bt�'/<z�l�U����0κ[zc6��O���pj&c0��5�=Ƒ���5��9]�U�[x,}F��:nGYgv��f��ηD3�4���Di悦�P��>WǊ��6W������G�e���\�B���z�PK      8! E�;�  �     res/drawable/ic_edit.xmluR�N�@��-�*���Ԅ����%�7�& ��cS�m��)H8q�x���Qg��i���ov����U ppBp=��TuDq��#n��o���g.���1�r9
+�׈������Z���,Ks�T���ڿ[mԴ�8I��$�AU3�E7>�a�\,��aw��yt�ȥ�� ��m�i�Kڜ0
+=��CǢ]��R�,���6��jiS��-n=;i;���B��a�F,��V���w�ҋ�p�\�C��Gy��Պ�.MsD�?�"@�����73'�z�,��G�0`X���Bψ�L���
+H��?�~QT��������?E�OV�;�V[�y�)�!���IN��✼��<��)o�q �(m��ɣ,�r���u�.i��Z�?��PK      8! �Q.�  |     res/drawable/ic_help.xmluR�n�@���$Z��CE2T��ڎmn( � B���l��Ql�RŁ�z���o��V����vf��̎wǠ1}7������	u"��ҽ���x���=p�؟�/�`�My��pX,ʯEC�u]Λ������z]m�O�|����@��R.��jYmh<^gM�:k2�n�wJ�z6�a�jG�l@)]�L)�Q~�z̴��?�XFHt8�f�\��z��[�Z����2���/S�3�0Be�:*p�E���D_F9W���9�Ӱ��l%�RI���b�"4J�LzS�vuړ=�xk�>;�2ᣴ�|B���A��]va��G��iO;m�4p���h�]�7U9����i�/'�:/���݆̫�$[�l��6M�y<�v�7x	�!����L��L!�,��I;!�C�샿��Y�>�gu�ew��{��ލ`�Y⬫� g�s&��W̙���<���Q��`��>����3Xݿ�2��W��PK      8! �N��M  l     res/drawable/ic_home.xmlu�AO�0�_Y76��M4x0%�ͨ�L��q�i[F3N�2�� ~3��@����o���j�MQ���!�Q�t`<�uA���w�d�|�o����,Kᛐd��p,��Y̓8��˺R����B�y��&��l;���O��C���:Y�/γ���Z�v�f��kv=��*��8��15B���ug#L�Y[O�G����w7fn��su�f�H�\uf�)�	c�	��g� ��Xu���~6��j���}�𙺗����#��U�s�d5���Xk���Zi|KS>��Y>���s�K�74CeC�u{/c��]�?��PK      8! �LP�r  �     res/drawable/ic_info.xmlu�MK�@�g��&j�=(T� %M��/�I<TD�cH�	�MH�z�����?�ͻ��ni)u�y����D!�>
+D��ψ�H�>��ʠN����|�o�T��cN���K�IӦ�GT*�q8M��?����e~�Xh���p�K�IF���<���OAp�z��k�ͮ�U=Kp�7i
+�mT݆|ׅ2�Ɲ۱[�X�g#�r[Q������۳�t�?t�z3*�� K��j���L�(�[~��d��髓�g�XUE��lu�ޘA'�ǌ�{�
+*c
+P����D��f��"�����E|�G��0�����7#[j���h�JS1�����C�__�cG�QX�C�R�.�h������Y�F�we���PK      8! �W|�  �  '   res/drawable/ic_launcher_foreground.xml��1o�@���Nb�$��� ␘Z�v�յ@�"5[�a%�u��X�ԉ�߃f> #;LLl���+�g�s�����t����1�F��ER�=��0���Mȃ�B����'�A�[�=����Z�8���sj6O��<�nw9�N�t�?9�{�2>(
+M��4Ii���0�0��y���I�tt4��y<.���w����X/�]��.a����d�T�n�6}a��|�����}������ľ�Qx��d�ȄΫd 8�^�uJ;;���@���[XBr��m��n��&�t:���8ϳ;����,\���8�9av�̣�S�|,��2�x<z��%{�1�j�i�5���Kt5h=:ø��#c�yŗ���|��Ɏ�e� j����������i5O2�*̮b6*L}��������P���YS���%������60�|��0�Pu��n�9�Wr�5�C��o�&�k*�Y�[g����-�ت0�gi�~)��m�_PK      8! ��=A}  �     res/drawable/ic_layers.xmlu�MK�@�g�o��=(T� e���mo�����^BM06!]R�ɣ?ʃW�� �M7��:��쾙Yff#��5 G�D @�G�6i"-����F~D���2�gT5
+㗈��,�)��^/�p��9{(��F��]�s�$Wi���Y���PcǱ|�:C��KL�r=j�-����Y�^�S��S�k��5p)�����!Ÿ�r�t�3HP�̮C�<�\���T�9*���i�l���:����¶�(|��`M�7;�^�<��U�,�ұ�"�0l��p��9!��#�HM&DBdDA�4���U�/����{�?6tn��>�Gwc/�7V�Qi
+i��vh�Z��.�&oi��?�u�:ju(;�P����Ľ$z�>KښA�+�g6PK      8! GEW�       res/drawable/ic_light_mode.xmluRKO�@�����%=�P$�z@h�X��$ qA7�ĭ�%� ��#?�#��D���Jѱ���oϮE.�-"A_�Um��״���C��n��J�x l[O���<+~��뜶��E�<���g����U��y���<��jJ�;Iu~�����ȓt(�~�+��T1�am2�夤Tr�I�$e�d0��&R%� ysvj/H5���0�@���R��~��49c
+Gp�>�e��$4�M��֕5���+�z��xZc::ʵ�|���(��Yh�z��ɟh�͢6ٶy'X�<i��.}��B��@��l�H����> .��>���e�|��w�hS���k�G�9�o�}�YK�&z�������ֺ+sl�9:+s8���5o���2����Z�A���?��PK      8! %ǭ�T  �     res/drawable/ic_more_vert.xml���K�@��k.i��tp�P�AJl��A�DE�6�Џ��h�����8��	�\{��T}Ï�����}d�k����2�-ҁ�-�j��1� 7�|�O�8��H�eEa�I2�IܓU*�8��I&�gu�Zԗ�F�y���d�dd۩�ѹ�����v���~����=�fCEg�Zڝ�{��*�Ũ�%q���H�����nE���n2�D���0��fΕ_lzv%�#��M��{��;� J�1p`b�ٙ�
+�a#;��������x�����Y����3��B3Y]��F3'z?U_є��%�Giɇ�Ƈ��4CeC�uu-c����_��PK      8! ~1�V�    !   res/drawable/ic_notifications.xmlu�Ak�0ǟb;�����Cax��(�ɱ��V�B-�e����fi�BO9��c��o���84�V����_O����u��=#zC�IO�����|��}.�W຦�1��E��4�y��Ĕ���T������x_���W5����zN�?�L�%3-�WJs�s%��[�K1��r�kh��J��J�`FĲ?��i�E"�A(2�"���T1\�ۍ��tȑ����[�<;��@�ht6�^<�q�|(�F�&�
+TШ�~_�@�;����ɼ�&trR3�E��,���l'd^_G��O4/�&�um�Ǧ�Z�d>}D�?0ƾ����2� x����:�����-ݎ������3Zۮ{om��
+�cG�~�hΓ�=�Z���l�^u��x���٪�{��n{�9�:�������`����PK      8! jY��  �     res/drawable/ic_person.xmluR�J�@�m�6Q[z�ЃBR�Ӥk��
+muse-paralel-v5.1.apk
+APK
+
+Yang berubah:
+
+Logo baru — kubuat menyerupai gaya logo Muse: percikan bintang putih di atas bentuk biru dan pink yang bertumpuk, melambangkan akun-akun paralel. Setelah dipasang, ikon di layar utama HP-mu akan berganti.
+Notifikasi — saat pertama dibuka, aplikasi akan meminta izin notifikasi, izinkan ya. Setelah itu kamu akan diberi tahu saat orkestrasi grup dimulai, saat giliran Muse berikutnya siap, saat putaran baru dimulai, dan saat orkestrasi selesai. Mengetuk notifikasinya langsung membuka aplikasi. Di tab Menu juga ada tombol Notifikasi untuk mengirim notifikasi percobaan.
+Mode gelap dan terang — ada tombol bulan/matahari di kanan atas layar utama untuk berganti cepat, dan di tab Menu ada pilihan lengkap: Terang, Gelap, atau Ikuti sistem. Temanya berlaku di semua tab termasuk Grup, dan juga di toolbar, chip akun, serta layar muat di dalam profil. Pilihanmu tersimpan, jadi tidak perlu diatur ulang. Halaman muse.ai di dalam profil tetap mengikuti tema dari situs Muse sendiri ya.
+
+Pasang sebagai pembaruan, akun dan transkrip grupmu tetap aman. Link unduhannya berlaku sampai 13 Desember 2026 pukul 14.15 WIB.
+
+You:
+
+Halo tes
+
+Halo! Masuk kok, aman. Ada yang mau dicoba atau dilanjut dari aplikasi Muse Paralel-nya?
+
+You:
+
+Ini masih putih dan g tampi notifnya
+
+Kulihat dari tangkapan layarmu: bagian atas aplikasi sebenarnya sudah gelap — chip akun dan toolbar-nya sudah mode gelap. Yang masih putih itu halaman muse.ai-nya sendiri, karena tema situsnya mengikuti pengaturan Muse, bukan tema aplikasi kita.
+
+Sudah kuperbaiki di versi 5.2: aplikasi sekarang memaksa halaman web memakai skema warna gelap saat mode gelap aktif, dan tema sistem aplikasinya juga kubuat mengikuti mode malam.
+
+Ini link eksternalnya untuk diunduh lewat Chrome.
+
+APK-nya juga kulampirkan di sini.
+
+PK      8! .(P*  �     AndroidManifest.xml�VMo[E��ߡ�r���I�4i�&�I�4�P��JED�F�@�\;	V�6�_Z��,���X��JB����,?���?�a��:��3w��33��)F�&�(A���T�bV��H �%�=��>�x<�^�8�� v�c�	��0 z�<�/��@2Ht(6�%��x
+� ����FBD��w�-��+0&�|�� �"D�@8�~^�(Q�l��v� P�2����h��D�Gw��.z�����C�T0z���hW�Ю�Cԉ�<��i�v�)A��!���y��0��+�r�̧��(��<Z{��zXe����
+��dx
+{�3���ٳYsr��b�����6��9Dv��Y/��p.�gy�*��5�s%�S�;wͪ���������;<���k�-��e�
+���>�|�k;�h�X�qn�>����t��y^�U(ظ�_��8z�8�]Q]���+*�+j�WԲ��˾�V|EeD�>���O
+�@�+X�}���m�g����^6ڗ������3zC�_��������	�k'(Vk�E��,��ׁ�I�ٱ�T�h��l��$ob\�ɸ�Uk����`60�C�͡6��y"�pB�Ϸ���)Oa\�5<��)��}L7��>��h�kP���<��,5�i�#�0��Q�q��t�q�`6��TU=�\	�특2�o@ݴ�9�n��r�U5^��ԉ̜ʐ�9��[�z�>��=5'�IIa�s�T��wm^����\X�^�`���S)�\[��ا�ˎPK�X��Q��Ϙz��U���{��GT�^�����7˲� z�8��@g��F�0���A��;dYsa˪ հ��U#���u	���?�xu-��F?�ι����+Mo�p��q�A�q����I��:Dc7&��zd���b�U�Y��|7$/7�+�o@˷C����ʚ�Zj�,�����dK��J8�����g�s�">��Eo^Ӌx�E}�E/��E�=��L]o68T_?L�Jq�Eg��z-.�q�u�����8����A'�↞��3���kF���%�~�B�j�" �1��MI���݃A-���J����\�!�_�Л�9M����7�N��3~'�iL���~���w��:�câ��&��u��K�X��r�N��ռMxx�j�ۀpM�%%.�FoS�fZ�6(�`og%�l��xxK��mH��&�&%n���R�2-zn���sw���2޲-zn���)��j������-zn���i��n���ޮ��-!\����w���L.o����b����x_�PK      8! �c��   X     res/anim/fade_out.xmlu��A��q��BB�Q�ⶠ҈�P�8r�����=�x
+��b�H����~�����@0�@>�&�D��Ȑ�Șhs[n���&w�|�%�f�^;��7��n#��̦��d��"�h�Rc���ׅy_>�F�s."r#w�OW#F�YUg�嗯"���?(���:W�����4S_}^~��˟�<PK      8! 퓳�6  |     res/anim/slide_in_right.xmlu��J�@�g��������+.b)�XXZ���%�`��������'R�W��=�[��b�Y~��af2�=m1ڧo"�$g��ֶ��8����-x/`2)j��F��(MB��Z�B���ZU7�Yi$t�\EV_�M.)��"ߗN�u�U��l�Ӝ&I�̳J�s��/U���!�Y��Ŝ��Ak�e�b���Ê	:�_0�^�x���.�8��Bxa��tk�m��l��烚��x�F8os�Y@1ݩ{m�17s��g������ݾ�v�;x�n>�e8��i�Z��:�����������;���PK      8! ڀKEJ  l     res/drawable/ic_add.xmlu��N�0���ڪCPPE5��ʆ �H,��6����R+��y6�7���Q������=v��k�JkD��Έ��[Z�Z�N�܀{P����2�I�,'�B�i.���h�I�ȳB>-�f��G�������U�f9NIqɈ:����.����^8�^ �ǁ �e�N��&E�L��R��?�x�{z�7Φ~���E<��Ŝ�s`���窻0�N��c��8c���Z�^�u�p�]UC���U�c|��Խtu����Z^i&k��vh�Z�D?�J�[������}�6|�;|X���*���{[=������PK      8! �ݕH  x     res/drawable/ic_apps.xmlu�KK�@��4�4Q[�pх.R��(����F�eH�L���t�Fp�r!���L3���>��3���c�M�5"F�fD{��[ZG�@��sp��;�_�p.ù$�A�,$��"�JA�F�$N�ên6�z\,t��0���(NɶO�kOz��O��C1�G��r�cq6ZB�*E�f�^���4���)���|̼��'�~<s���M��-s�~�y�K�xc6�NG��{�j�1p`b�U_�F�E�Ȏ��Tt���3u_���C�����f��>o�f�5N�}�4��)�-�����V�an�a鷇f�l�n�el���+��7PK      8! ���rb  �     res/drawable/ic_arrow_back.xmlu��K�@��%�4Q[:8tPP� %?���֡ *t��"��h�i�#�N���3�n�I����R��{w�\��{4x� A� ���a��4�3d�� w��|#?�,�1P�0��C�2�|B�ZD�<M2��\�j�z�ڨ�OQ_%q�����=��px���[�Nܳz����q�nl���	Ǳ��a�q�7Ng��]@����,�|h�B����'a0�rK��&����;r��L)��u����W�A�;%��#��D	��(���G�R���0�|�����c��(�Ǻ��c���U��B����(��%���}�{U7|�	҆e�U���<ˢ�������z�PK      8! ���4X  �  !   res/drawable/ic_chevron_right.xmlu�MO�@�g�BAmӃ�4�ăi�*ތ�x��c<��H��6�ԣ��o�)}�K�4u�3���,3���N��2�IøG��h���p>�'�?�s�iZ�/� U��Q�1��i��ⱜ7���v��0��$�J�4']�]" ߿;��|���{��v-��,��}���%�噇�s�Y��z=�4P�	�]8θ��`l�v?:A����ةs^�%L¾@64c:���=��x5Θ8P�V���~a:�Q̡�/�mb��G��5d���јC���-�[�)�}]_ъ<�3Ֆ�ؐyԖ�P���; M)�"k]�KY�AU+��7PK      8! �чӄ  �     res/drawable/ic_dark_mode.xmlu�MK�@�g��M���C
+<�l7��MT��E�ch�	VSڥ�џ��?����,�nxvf�d&��k�M�5"F��cDk��K��-�p���6b6�i��YR��g�C.ɲ&EO派>.�ɠ���zc�Z_�>t����?-��l{���,�)��^!�҄'���w�u}��E�q1���P�o"꤇"J�����m�"�;�!P����� D!�7���U�}�F#}�ˢG���c�u��)	�Bt�'/<z�l�U����0κ[zc6��O���pj&c0��5�=Ƒ���5��9]�U�[x,}F��:nGYgv��f��ηD3�4���Di悦�P��>WǊ��6W������G�e���\�B���z�PK      8! E�;�  �     res/drawable/ic_edit.xmluR�N�@��-�*���Ԅ����%�7�& ��cS�m��)H8q�x���Qg��i���ov����U ppBp=��TuDq��#n��o���g.���1�r9
+�׈������Z���,Ks�T���ڿ[mԴ�8I��$�AU3�E7>�a�\,��aw��yt�ȥ�� ��m�i�Kڜ0
+=��CǢ]��R�,���6��jiS��-n=;i;���B��a�F,��V���w�ҋ�p�\�C��Gy��Պ�.MsD�?�"@�����73'�z�,��G�0`X���Bψ�L���
+H��?�~QT��������?E�OV�;�V[�y�)�!���IN��✼��<��)o�q �(m��ɣ,�r���u�.i��Z�?��PK      8! �Q.�  |     res/drawable/ic_help.xmluR�n�@���$Z��CE2T��ڎmn( � B���l��Ql�RŁ�z���o��V����vf��̎wǠ1}7������	u"��ҽ���x���=p�؟�/�`�My��pX,ʯEC�u]Λ������z]m�O�|����@��R.��jYmh<^gM�:k2�n�wJ�z6�a�jG�l@)]�L)�Q~�z̴��?�XFHt8�f�\��z��[�Z����2���/S�3�0Be�:*p�E���D_F9W���9�Ӱ��l%�RI���b�"4J�LzS�vuړ=�xk�>;�2ᣴ�|B���A��]va��G��iO;m�4p���h�]�7U9����i�/'�:/���݆̫�$[�l��6M�y<�v�7x	�!����L��L!�,��I;!�C�샿��Y�>�gu�ew��{��ލ`�Y⬫� g�s&��W̙���<���Q��`��>����3Xݿ�2��W��PK      8! �N��M  l     res/drawable/ic_home.xmlu�AO�0�_Y76��M4x0%�ͨ�L��q�i[F3N�2�� ~3��@����o���j�MQ���!�Q�t`<�uA���w�d�|�o����,Kᛐd��p,��Y̓8��˺R����B�y��&��l;���O��C���:Y�/γ���Z�v�f��kv=��*��8��15B���ug#L�Y[O�G����w7fn��su�f�H�\uf�)�	c�	��g� ��Xu���~6��j���}�𙺗����#��U�s�d5���Xk���Zi|KS>��Y>���s�K�74CeC�u{/c��]�?��PK      8! �LP�r  �     res/drawable/ic_info.xmlu�MK�@�g��&j�=(T� %M��/�I<TD�cH�	�MH�z�����?�ͻ��ni)u�y����D!�>
+D��ψ�H�>��ʠN����|�o�T��cN���K�IӦ�GT*�q8M��?����e~�Xh���p�K�IF���<���OAp�z��k�ͮ�U=Kp�7i
+�mT݆|ׅ2�Ɲ۱[�X�g#�r[Q������۳�t�?t�z3*�� K��j���L�(�[~��d��髓�g�XUE��lu�ޘA'�ǌ�{�
+*c
+P����D��f��"�����E|�G��0�����7#[j���h�JS1�����C�__�cG�QX�C�R�.�h������Y�F�we���PK      8! �W|�  �  '   res/drawable/ic_launcher_foreground.xml��1o�@���Nb�$��� ␘Z�v�յ@�"5[�a%�u��X�ԉ�߃f> #;LLl���+�g�s�����t����1�F��ER�=��0���Mȃ�B����'�A�[�=����Z�8���sj6O��<�nw9�N�t�?9�{�2>(
+M��4Ii���0�0��y���I�tt4��y<.���w����X/�]��.a����d�T�n�6}a��|�����}������ľ�Qx��d�ȄΫd 8�^�uJ;;���@���[XBr��m��n��&�t:���8ϳ;����,\���8�9av�̣�S�|,��2�x<z��%{�1�j�i�5���Kt5h=:ø��#c�yŗ���|��Ɏ�e� j����������i5O2�*̮b6*L}��������P���YS���%������60�|��0�Pu��n�9�Wr�5�C��o�&�k*�Y�[g����-�ت0�gi�~)��m�_PK      8! ��=A}  �     res/drawable/ic_layers.xmlu�MK�@�g�o��=(T� e���mo�����^BM06!]R�ɣ?ʃW�� �M7��:��쾙Yff#��5 G�D @�G�6i"-����F~D���2�gT5
+㗈��,�)��^/�p��9{(��F��]�s�$Wi���Y���PcǱ|�:C��KL�r=j�-����Y�^�S��S�k��5p)�����!Ÿ�r�t�3HP�̮C�<�\���T�9*���i�l���:����¶�(|��`M�7;�^�<��U�,�ұ�"�0l��p��9!��#�HM&DBdDA�4���U�/����{�?6tn��>�Gwc/�7V�Qi
+i��vh�Z��.�&oi��?�u�:ju(;�P����Ľ$z�>KښA�+�g6PK      8! GEW�       res/drawable/ic_light_mode.xmluRKO�@�����%=�P$�z@h�X��$ qA7�ĭ�%� ��#?�#��D���Jѱ���oϮE.�-"A_�Um��״���C��n��J�x l[O���<+~��뜶��E�<���g����U��y���<��jJ�;Iu~�����ȓt(�~�+��T1�am2�夤Tr�I�$e�d0��&R%� ysvj/H5���0�@���R��~��49c
+Gp�>�e��$4�M��֕5���+�z��xZc::ʵ�|���(��Yh�z��ɟh�͢6ٶy'X�<i��.}��B��@��l�H����> .��>���e�|��w�hS���k�G�9�o�}�YK�&z�������ֺ+sl�9:+s8���5o���2����Z�A���?��PK      8! %ǭ�T  �     res/drawable/ic_more_vert.xml���K�@��k.i��tp�P�AJl��A�DE�6�Џ��h�����8��	�\{��T}Ï�����}d�k����2�-ҁ�-�j��1� 7�|�O�8��H�eEa�I2�IܓU*�8��I&�gu�Zԗ�F�y���d�dd۩�ѹ�����v���~����=�fCEg�Zڝ�{��*�Ũ�%q���H�����nE���n2�D���0��fΕ_lzv%�#��M��{��;� J�1p`b�ٙ�
+�a#;��������x�����Y����3��B3Y]��F3'z?U_є��%�Giɇ�Ƈ��4CeC�uu-c����_��PK      8! ~1�V�    !   res/drawable/ic_notifications.xmlu�Ak�0ǟb;�����Cax��(�ɱ��V�B-�e����fi�BO9��c��o���84�V����_O����u��=#zC�IO�����|��}.�W຦�1��E��4�y��Ĕ���T������x_���W5����zN�?�L�%3-�WJs�s%��[�K1��r�kh��J��J�`FĲ?��i�E"�A(2�"���T1\�ۍ��tȑ����[�<;��@�ht6�^<�q�|(�F�&�
+muse-paralel-v5.2.apk
+APK
+
+Soal notifikasi yang belum tampil, kemungkinan izinnya belum diberikan — notifikasi memang hanya muncul saat ada kejadian grup atau saat kamu mengetuk tombol percobaannya. Setelah memasang v5.2, coba begini:
+
+Buka tab Menu, ketuk Notifikasi. Kalau muncul permintaan izin, pilih Izinkan, lalu ketuk lagi untuk mengirim notifikasi percobaan.
+Kalau tetap tidak muncul, ketuk Pengaturan notifikasi di menu yang sama — itu membuka pengaturan Android untuk aplikasi ini — lalu aktifkan notifikasinya di sana.
+
+Kalau halaman Muse-nya masih putih juga setelah v5.2, aktifkan tema gelap dari dalam Muse-nya sekalian: ketuk avatar Muse di halaman itu, cari pengaturan tampilan/tema, lalu pilih gelap. Itu pengaturan per akun, jadi lakukan di tiap profil yang kamu pakai.
+
+Pasang sebagai pembaruan ya. Link unduhannya berlaku sampai 13 Desember 2026 pukul 14.18 WIB.
+
+MU
+
+Unduh Muse Paralel v5.2 APK
+
+muse.ai
+
+Muse
+Connected
+1 scheduled task
+Agentic feature tour
+Tomorrow 2:30 AM
+Daily
+See all scheduled tasks
+Today
+Periksa tampilan dan notifikasi aplikasi
+Updated app theme and uploaded APK v5.2
+7:19 am
+Update aplikasi logo, notifikasi, mode gelap
+Updated app with logo, notifications, and dark mode
+7:15 am
+Buat aplikasi orkestrator Muse
+Selesai: APK orkestrator Muse v5.0 diunggah
+7:13 am
+Search for Muse orchestrator
+Prepared three orchestrator options for you to choose from
+7:02 am
+Cari repo komunikasi antar Muse
+Ditemukan repo GitHub untuk komunikasi antar agen AI
+7:01 am
+Tambahkan fitur grup Muse
+Offered option to build Muse group feature
+6:59 am
+Check Muse Mail availability
+Checked Muse Mail availability and asked for your choice
+6:57 am
+Check Muse mail connector
+Found gmail, imap, muse, and outlook connectors
+6:52 am
+Find Muse Mail address
+Asked for confirmation on Muse Mail address
+6:51 am
+Cari cara komunikasi Muse langsung
+Mencari cara komunikasi langsung antar akun Muse
+6:41 am
+Jelaskan komunikasi antar akun Muse
+Compared three options for Muse account communication
+6:40 am
+Cari kata kunci Muse Paralel
+Searched documentation for Muse communication terms
+6:39 am
+Jelaskan tampilan aplikasi di HP
+Mengunggah file perbaikan tampilan aplikasi
+6:27 am
+Cari link unduh Muse via Chrome
+Uploaded Muse APK to remote storage
+6:25 am
+Update Muse app UI/UX to Instagram style
+Built v4.0 APK with Instagram-style profile colors
+6:21 am
+Cari referensi UI/UX aplikasi
+Built and packaged muse-paralel v3.0
+6:05 am
+Cari referensi UI/UX aplikasi
+Found 11 web references for app UI/UX
+6:02 am
+Perbaiki UI/UX aplikasi
+Perbarui UI/UX dengan profil dan menu baru
+5:58 am
+Perbaiki UI/UX aplikasi
+Perbaiki UI/UX dan buat APK baru
+5:28 am
+Selesaikan aplikasi multi-profil Muse
+Built and packaged Muse multi-profile APK
+5:19 am
+Buatkan aplikasi multi-profil Muse Android
+Created 8-profile wrapper app for Muse
+5:18 am
+Buat aplikasi buka Muse paralel
+Created options for Android, desktop, and browser
+4:58 am
+Cara buka banyak akun Muse
+Explained opening multiple accounts without logging out
+4:56 am
+Jelaskan spek dan kuota
+Checked subscription status and free weekly limit
+4:46 am
+Jawab dalam bahasa Indonesia
+Saved preference to answer in Indonesian
+4:46 am
+Message

@@ -15,3 +15,8 @@ Call log:
 [06:27:13] links ["https://muse.ai/files/1522670254258765/1714396567140296/19dhdna1ox83ivphzjtwp16l/muse-paralel-v4.0.apk"]
 [06:27:13] widget len=5000
 [06:27:14] final push rc=0
+[07:25:25] === trusted network probe
+[07:25:45] trusted https://muse.ai/ len=38185
+[07:25:45] trusted text: Chats | Open chat and side chats | Call | Invite | Muse | Assistant message: muse-paralel-v4.1.apk | 6:27 AM | Assistant message: Yang berubah: | - Semua profil sekarang berbagi satu jendela aplikasi, jadi di Recent Apps hanya muncul **satu “Muse Paralel”**, bukan tab Akun 1, Akun 2, dan seterusnya | - Pindah akun tetap dari chip akun di bagian atas, tanpa keluar aplikasi | - Tombol kembali sekarang membawamu pulang ke layar utama aplikasi, bukan keluar | - Sesi login tiap akun tetap terpisah total seperti sebelumnya |  | Satu langkah penting setelah memasang pembaruan: tab-tab lama di screenshot-mu itu sisa dari versi sebelumnya, jadi **geser tutup semua tab Akun lama itu sekali**, lalu buka lagi Muse Paralel dari i
+[07:26:02] shared https://muse.ai/shared-agents len=129
+[07:26:02] shared text: Muse | Shared Agents are retired |  | New Shared Agents can no longer be created, and this VM has no supported legacy agents to manage.

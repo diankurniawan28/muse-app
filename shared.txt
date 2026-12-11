@@ -1,0 +1,4 @@
+Muse
+Shared Agents are retired
+
+New Shared Agents can no longer be created, and this VM has no supported legacy agents to manage.
