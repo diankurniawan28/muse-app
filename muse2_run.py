@@ -138,6 +138,39 @@ def finish(c, state):
                                     "vm": vm, "at": time.strftime("%H:%M:%S")}))
     LOG("DONE live=" + str(live))
 
+def summarize(r):
+    """Ringkas body respons supaya aman ditaruh di log artifact (tanpa token)."""
+    try:
+        d = r.json() or {}
+    except Exception:
+        return r.text[:160]
+    if isinstance(d, dict):
+        keep = {k: v for k, v in d.items()
+                if k in ("type", "title", "detail", "status", "registration_state",
+                         "redirected", "url", "requires_name", "requiresName", "error")}
+        return json.dumps(keep)[:400]
+    return str(d)[:200]
+
+def probe_state(c):
+    """restart(resume) untuk baca state + versi TOS aktif tanpa membocorkan token."""
+    out = {}
+    r = c.s.post(BASE + "/api/auth/native/restart", impersonate=c.fp,
+                 headers=c._h(HEADERS_JSON), data=json.dumps({"resume": True}))
+    LOG("restart " + str(r.status_code))
+    try:
+        d = r.json() or {}
+    except Exception:
+        return out
+    if d.get("csrf_token"):
+        c.csrf = d["csrf_token"]
+    out["keys"] = sorted(list(d.keys()))[:20]
+    out["registration_state"] = d.get("registration_state")
+    out["requires_name"] = d.get("requires_name", d.get("requiresName"))
+    tos = d.get("tos") or {}
+    out["tos_version"] = tos.get("content_version") or tos.get("contentVersion")
+    LOG("probe " + json.dumps(out)[:400])
+    return out
+
 def after_otp(c, code):
     resp = c.confirm_otp(code)
     LOG("CONFIRM " + json.dumps(resp)[:600])
@@ -167,8 +200,21 @@ def main():
         LOG("=== acc2 COMPLETE email=" + EMAIL + " " + FIRST + " " + LAST + " " + DOB)
         c.open_home()
         load_state(c)
-        data = c.register_completion(DOB, FIRST, LAST)
-        LOG("REGISTERED " + json.dumps(data)[:500])
+        info = probe_state(c)
+        body = {"date_of_birth": DOB, "remember_device": True}
+        if info.get("requires_name") in (True, "true"):
+            body["first_name"] = FIRST
+            body["last_name"] = LAST
+        ver = info.get("tos_version")
+        if ver:
+            body["tos_content_version"] = ver
+        LOG("completion body keys=" + ",".join(sorted(body.keys())))
+        r = c.s.post(BASE + "/api/auth/native/register-completion", impersonate=c.fp,
+                     headers=c._auth_headers(), data=json.dumps(body))
+        LOG("completion " + str(r.status_code) + " " + summarize(r))
+        if r.status_code != 200:
+            write("result.txt", "completion " + str(r.status_code) + ": " + summarize(r))
+            return
         save_state(c, "registered")
         finish(c, "completed")
         return
