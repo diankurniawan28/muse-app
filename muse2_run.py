@@ -208,6 +208,65 @@ def wait_code(c, total=1200, refresh_after=420):
     LOG("poll timeout")
     return None
 
+def fetch_media(url, name):
+    try:
+        r = requests_get(url)
+        if r.status_code != 200 or not r.content:
+            LOG("media fetch " + name + " " + str(r.status_code))
+            return None
+        p = "/tmp/" + name
+        open(p, "wb").write(r.content)
+        LOG("media ok " + name + " bytes=" + str(len(r.content)))
+        return p
+    except Exception as e:
+        LOG("media err " + name + " " + type(e).__name__ + " " + str(e)[:80])
+        return None
+
+def requests_get(url):
+    from curl_cffi import requests as _r
+    return _r.get(url, impersonate="chrome131", timeout=60)
+
+def age_flow(c, resp):
+    st = c.s.get(BASE + "/api/hatch/age-verification/status",
+                 impersonate=c.fp, headers=c._h(HEADERS_GET))
+    LOG("status " + str(st.status_code) + " " + st.text[:300])
+    start_body = {"method": "SELFIE"}
+    r = c.s.post(BASE + "/api/hatch/age-verification/start", impersonate=c.fp,
+                 headers=c._auth_headers(), data=json.dumps(start_body))
+    LOG("start " + str(r.status_code) + " " + r.text[:600])
+    try:
+        d = r.json() or {}
+    except Exception:
+        d = {}
+    att = d.get("attempt_id") or d.get("attemptId") or d.get("id")
+    LOG("attempt=" + str(att) + " keys=" + ",".join(sorted(d.keys()))[:200])
+    photo = fetch_media(os.environ.get("MUSE_PHOTO_URL", ""), "selfie_photo.jpg")
+    video = fetch_media(os.environ.get("MUSE_VIDEO_URL", ""), "selfie_video.mp4")
+    cands = ["/api/hatch/age-verification/upload",
+             "/api/hatch/age-verification/uploads",
+             "/api/hatch/age-verification/attempt/" + str(att) + "/upload",
+             "/api/hatch/age-verification/" + str(att) + "/upload"]
+    if photo:
+        for ep in cands:
+            try:
+                with open(photo, "rb") as fh:
+                    up = c.s.post(BASE + ep, impersonate=c.fp, headers=c._h(HEADERS_JSON),
+                                  files={"file": ("selfie.jpg", fh, "image/jpeg")},
+                                  data={"kind": "SELFIE_PHOTO", "upload_type": "SELFIE_PHOTO"})
+                LOG("upload " + ep + " " + str(up.status_code) + " " + up.text[:220])
+                if up.status_code in (200, 201):
+                    break
+            except Exception as e:
+                LOG("upload " + ep + " err " + type(e).__name__ + " " + str(e)[:80])
+    st2 = c.s.get(BASE + "/api/hatch/age-verification/status",
+                  impersonate=c.fp, headers=c._h(HEADERS_GET))
+    LOG("status2 " + str(st2.status_code) + " " + st2.text[:300])
+    save_state(c, "age_attempt")
+    write("result.txt", json.dumps({"stage": "age_flow", "attempt": att,
+                                    "photo": bool(photo), "video": bool(video),
+                                    "status": st2.status_code}))
+    LOG("AGEFLOW selesai")
+
 def confirm_flow(c, code):
     """confirm OTP; kalau csrf/sesi basi, segarkan lewat restart(resume) lalu ulangi."""
     last = None
@@ -280,6 +339,23 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "agefull":
+        LOG("=== acc3 AGEFULL email=" + EMAIL)
+        c.open_home()
+        c.restart()
+        c.send_otp(EMAIL)
+        LOG("OTP_SENT (login akun yang sudah ada)")
+        save_state(c, "otp_sent")
+        code = wait_code(c)
+        if not code:
+            write("result.txt", "otp_timeout")
+            return
+        resp = confirm_flow(c, code)
+        LOG("LOGIN state=" + str((resp or {}).get("registration_state")))
+        save_state(c, "logged_in")
+        age_flow(c, resp)
+        return
+
     if MODE == "jsdump2":
         LOG("=== jsdump2 cari chunk onboarding")
         import re as _re
