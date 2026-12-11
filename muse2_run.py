@@ -174,6 +174,27 @@ def probe_state(c):
     LOG("probe " + json.dumps(out)[:400])
     return out
 
+def confirm_flow(c, code):
+    """confirm OTP; kalau csrf/sesi basi, segarkan lewat restart(resume) lalu ulangi."""
+    last = None
+    for attempt in (1, 2, 3):
+        try:
+            return c.confirm_otp(code)
+        except MuseError as e:
+            msg = str(e)[:160]
+            LOG("confirm attempt " + str(attempt) + " gagal: " + msg)
+            last = e
+            if "csrfFailed" in msg or "invalidRequest" in msg:
+                try:
+                    c.restart(resume=True)
+                    LOG("csrf disegarkan attempt " + str(attempt))
+                except Exception as e2:
+                    LOG("restart err " + str(e2)[:120])
+                time.sleep(2 + attempt)
+                continue
+            break
+    raise last
+
 def post_completion(c, body):
     r = c.s.post(BASE + "/api/auth/native/register-completion", impersonate=c.fp,
                  headers=c._auth_headers(), data=json.dumps(body))
@@ -199,7 +220,7 @@ def try_completion(c, tos_ver, resp):
     raise MuseError("register-completion gagal di semua varian")
 
 def after_otp(c, code):
-    resp = c.confirm_otp(code)
+    resp = confirm_flow(c, code)
     LOG("CONFIRM " + json.dumps(resp)[:600])
     save_state(c, "otp_confirmed")
     state = (resp or {}).get("registration_state", "")
@@ -251,7 +272,11 @@ def main():
         LOG("=== acc2 RESUME email=" + EMAIL)
         c.open_home()
         load_state(c)
-        code = read_otp()
+        try:
+            c.restart(resume=True)
+        except Exception as e:
+            LOG("restart err " + str(e)[:120])
+        code = poll_otp()
         if not code:
             write("result.txt", "no_otp_in_repo")
             LOG("no otp in repo")
