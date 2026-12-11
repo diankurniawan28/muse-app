@@ -16,6 +16,7 @@ Semua data sesi disimpan di /tmp/state, TIDAK di repo (repo publik).
 import base64, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from curl_cffi import CurlMime
 from musepy.client import MuseClient, MuseError, BASE, HEADERS_JSON, HEADERS_GET, HEADERS_HTML
 
 EMAIL = os.environ.get("MUSE_EMAIL", "raven112390@gmail.com")
@@ -233,7 +234,7 @@ def age_flow(c, resp):
     start_body = {"method": "SELFIE"}
     r = c.s.post(BASE + "/api/hatch/age-verification/start", impersonate=c.fp,
                  headers=c._auth_headers(), data=json.dumps(start_body))
-    LOG("start " + str(r.status_code) + " " + r.text[:600])
+    LOG("start " + str(r.status_code) + " " + r.text[:900])
     try:
         d = r.json() or {}
     except Exception:
@@ -251,7 +252,9 @@ def age_flow(c, resp):
             try:
                 with open(photo, "rb") as fh:
                     data = fh.read()
-                mp = {"file": ("selfie.jpg", data, "image/jpeg")}
+                mp = CurlMime()
+                mp.addpart("file", data=data, filename="selfie.jpg",
+                           content_type="image/jpeg")
                 up = c.s.post(BASE + ep, impersonate=c.fp, headers=c._h(HEADERS_JSON),
                               multipart=mp)
                 LOG("upload " + ep + " " + str(up.status_code) + " " + up.text[:220])
@@ -340,6 +343,30 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "age3":
+        LOG("=== acc3 AGE3 login+pilih akun email=" + EMAIL)
+        c.open_home()
+        c.restart()
+        c.send_otp(EMAIL)
+        LOG("OTP_SENT")
+        save_state(c, "otp_sent")
+        code = wait_code(c)
+        if not code:
+            write("result.txt", "otp_timeout")
+            return
+        resp = confirm_flow(c, code)
+        st = (resp or {}).get("registration_state")
+        LOG("LOGIN state=" + str(st) + " accounts=" + json.dumps((resp or {}).get("accounts") or [])[:300])
+        if st == "account_selection_required":
+            accs = (resp or {}).get("accounts") or []
+            if accs:
+                aid = accs[0].get("account_id")
+                sr = select_account(c, aid)
+                LOG("select " + str(sr.status_code) + " " + sr.text[:250])
+        save_state(c, "logged_in3")
+        age_flow(c, resp)
+        return
+
     if MODE == "age2":
         LOG("=== acc3 AGE2 email=" + EMAIL)
         c.open_home()
