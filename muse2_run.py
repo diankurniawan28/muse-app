@@ -116,6 +116,13 @@ def finish(c, state):
     for _ in range(3):
         t = c.accept_tos()
         LOG("tos " + str(t.status_code) + " " + t.text[:150])
+        if t.status_code in (401, 403):
+            c.open_home()
+            try:
+                c.restart(resume=True)
+                LOG("csrf refresh di finish")
+            except Exception as e:
+                LOG("csrf refresh err " + str(e)[:100])
         live = c.is_live()
         LOG("live " + str(live))
         if live:
@@ -246,6 +253,18 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "activate":
+        LOG("=== acc2 ACTIVATE email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        try:
+            c.restart(resume=True)
+            LOG("csrf disegarkan")
+        except Exception as e:
+            LOG("restart err " + str(e)[:120])
+        finish(c, "activate")
+        return
+
     if MODE == "complete":
         LOG("=== acc2 COMPLETE email=" + EMAIL + " " + FIRST + " " + LAST + " " + DOB)
         c.open_home()
