@@ -1,4 +1,4 @@
-import base64, json, os, subprocess, sys, time, re
+import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 
@@ -36,9 +36,21 @@ def close_modals(page):
                 except Exception:
                     pass
 
-LOG("=== download run")
+LOG("=== fetch files run")
 cookies = json.load(open(STATE + "/cookies.json"))
 ck = [{"name": x["name"], "value": x["value"], "domain": x["domain"], "path": x.get("path") or "/"} for x in cookies["cookies"] if "muse" in (x.get("domain") or "")]
+
+def grab(ctx, page, url, out):
+    r = ctx.request.get(url, max_retries=2)
+    LOG("get " + out + " " + str(r.status) + " len=" + str(len(r.body())))
+    if r.status == 200:
+        b = r.body()
+        if b[:4] == b"PK\x03\x04":
+            open(out, "wb").write(b)
+            LOG("saved " + out + " size=" + str(len(b)))
+            return True
+        LOG("not zip: " + repr(b[:40]))
+    return False
 
 try:
     with sync_playwright() as p:
@@ -50,25 +62,37 @@ try:
         close_modals(page)
         page.wait_for_timeout(3000)
 
-        info = page.evaluate("""() => {
-          const out = {links: [], widget: null, widgets: 0};
-          document.querySelectorAll('a[href]').forEach(a => {
+        links = page.evaluate("""() => {
+          const want = ['muse-paralel-v4.0.apk', 'muse-paralel-sumber.zip'];
+          const found = {};
+          for (const a of document.querySelectorAll('a[href]')) {
             const h = a.href || '';
-            if (h.includes('.apk') || h.includes('.zip') || h.startsWith('blob:') || h.includes('download')) out.links.push(h.slice(0, 300));
-          });
-          const els = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent && e.textContent.trim() === 'muse-paralel-v4.0.apk');
-          if (els.length) {
-            let p = els[0];
-            for (let i = 0; i < 7 && p.parentElement; i++) p = p.parentElement;
-            out.widget = p.outerHTML.slice(0, 5000);
+            for (const w of want) if (h.includes(w)) found[w] = h;
           }
-          return out;
+          for (const w of want) {
+            if (found[w]) continue;
+            const el = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent && e.textContent.trim() === w);
+            if (!el) continue;
+            let p = el;
+            for (let i = 0; i < 8 && p.parentElement; i++) {
+              p = p.parentElement;
+              const a = p.querySelector && p.querySelector('a[href]');
+              if (a && a.href) { found[w] = a.href; break; }
+            }
+          }
+          return found;
         }""")
-        LOG("links " + json.dumps(info.get("links"))[:1200])
-        write("widget.html", info.get("widget") or "none")
-        LOG("widget len=" + str(len(info.get("widget") or "")))
+        LOG("links " + json.dumps(links)[:800])
+        ok = True
+        if "muse-paralel-v4.0.apk" in links:
+            ok = grab(ctx, page, links["muse-paralel-v4.0.apk"], "muse-paralel-v4.0.apk") and ok
+        else:
+            LOG("apk link missing"); ok = False
+        if "muse-paralel-sumber.zip" in links:
+            grab(ctx, page, links["muse-paralel-sumber.zip"], "muse-paralel-sumber.zip")
         ctx.close()
+    write("result.txt", json.dumps({"ok": ok}))
 except Exception as e:
     LOG("ERR " + type(e).__name__ + " " + str(e)[:400])
     write("result.txt", "error")
-git_final("state: inspected")
+git_final("state: files fetched")
