@@ -23,6 +23,7 @@ DOB = os.environ.get("MUSE_DOB", "1997-06-12")
 FIRST = os.environ.get("MUSE_FIRST", "Raven")
 LAST = os.environ.get("MUSE_LAST", "Pratama")
 STATE_DIR = "/tmp/state"
+FP = os.environ.get("MUSE_FP", "chrome136")
 MODE = os.environ.get("MUSE_MODE") or ("resume" if os.environ.get("MUSE_RESUME") == "1" else "start")
 
 def LOG(msg):
@@ -87,7 +88,7 @@ def read_otp(path="otp2.txt"):
             return cand
     return None
 
-def poll_otp(timeout=600, path="otp2.txt"):
+def poll_otp(timeout=int(os.environ.get("MUSE_POLL", "1200")), path="otp2.txt"):
     start = time.time()
     n = 0
     while time.time() - start < timeout:
@@ -166,10 +167,36 @@ def probe_state(c):
     out["keys"] = sorted(list(d.keys()))[:20]
     out["registration_state"] = d.get("registration_state")
     out["requires_name"] = d.get("requires_name", d.get("requiresName"))
+    fs = d.get("flow_state")
+    out["flow_state"] = fs if isinstance(fs, (str, int, bool, type(None))) else sorted(list(fs.keys()))[:12]
     tos = d.get("tos") or {}
     out["tos_version"] = tos.get("content_version") or tos.get("contentVersion")
     LOG("probe " + json.dumps(out)[:400])
     return out
+
+def post_completion(c, body):
+    r = c.s.post(BASE + "/api/auth/native/register-completion", impersonate=c.fp,
+                 headers=c._auth_headers(), data=json.dumps(body))
+    LOG("completion " + json.dumps(body)[:160] + " -> " + str(r.status_code) + " " + summarize(r))
+    return r
+
+def try_completion(c, tos_ver, resp):
+    """Coba beberapa bentuk body; berhenti di yang 200."""
+    tos = {"tos_content_version": tos_ver} if tos_ver else {}
+    variants = [
+        {"date_of_birth": DOB, "first_name": FIRST, "last_name": LAST,
+         "remember_device": True, **tos},
+        {"date_of_birth": DOB, "remember_device": True, **tos},
+        {"date_of_birth": "12/06/1997", "first_name": FIRST, "last_name": LAST,
+         "remember_device": True, **tos},
+    ]
+    for i, body in enumerate(variants, 1):
+        r = post_completion(c, body)
+        if r.status_code == 200:
+            LOG("REGISTERED on variant " + str(i))
+            return r.json()
+        time.sleep(2)
+    raise MuseError("register-completion gagal di semua varian")
 
 def after_otp(c, code):
     resp = c.confirm_otp(code)
@@ -187,15 +214,17 @@ def after_otp(c, code):
                 state = (sel or {}).get("registration_state", "")
                 save_state(c, "selected")
     elif state == "completion_required":
-        c.register_completion(DOB, FIRST, LAST)
-        LOG("REGISTERED")
+        tos = (resp or {}).get("tos") or {}
+        ver = tos.get("contentVersion") or tos.get("content_version")
+        LOG("confirm tos keys=" + ",".join(sorted(tos.keys()))[:120] + " ver=" + str(ver))
+        try_completion(c, ver, resp)
         save_state(c, "registered")
 
     live = False
     finish(c, state)
 
 def main():
-    c = MuseClient(impersonate="chrome131", lang="ja")
+    c = MuseClient(impersonate=FP, lang="ja")
     if MODE == "complete":
         LOG("=== acc2 COMPLETE email=" + EMAIL + " " + FIRST + " " + LAST + " " + DOB)
         c.open_home()
