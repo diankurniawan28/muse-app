@@ -1,1 +1,1 @@
-{"email": "raven112390@gmail.com", "state": "completion_required", "live": false, "vm": null, "at": "15:29:34"}
+{"email": "raven112390@gmail.com", "state": "activate", "live": true, "vm": "da3d3e86-3d60-4187-9c81-e369391c6fbe", "at": "15:31:12"}
