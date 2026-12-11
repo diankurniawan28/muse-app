@@ -1,1 +1,1 @@
-{"email": "james701890@gmail.com", "state": "completion_required", "live": false, "vm": null, "at": "15:59:27"}
+{"email": "james701890@gmail.com", "state": "activate", "live": false, "vm": null, "at": "16:37:38"}
