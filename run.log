@@ -1,0 +1,6 @@
+[main 1f384a5] state: trusted probed
+ 9 files changed, 438 insertions(+), 61 deletions(-)
+ create mode 100644 shared.png
+ create mode 100644 shared.txt
+ create mode 100644 trusted.png
+ create mode 100644 trusted.txt
