@@ -16,7 +16,7 @@ Semua data sesi disimpan di /tmp/state, TIDAK di repo (repo publik).
 import base64, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from musepy.client import MuseClient, MuseError, BASE, HEADERS_JSON
+from musepy.client import MuseClient, MuseError, BASE, HEADERS_JSON, HEADERS_GET
 
 EMAIL = os.environ.get("MUSE_EMAIL", "raven112390@gmail.com")
 DOB = os.environ.get("MUSE_DOB", "1997-06-12")
