@@ -280,6 +280,25 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "probe":
+        LOG("=== acc3 PROBE email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        try:
+            c.restart(resume=True)
+            LOG("csrf disegarkan")
+        except Exception as e:
+            LOG("restart err " + str(e)[:120])
+        for ep in ("/api/hatch/invite", "/api/hatch/age-verification/status",
+                   "/api/hatch/ccv-status", "/api/hatch/onboarding-status"):
+            try:
+                r = c.s.get(BASE + ep, impersonate=c.fp, headers=c._h(HEADERS_GET))
+                LOG(ep + " " + str(r.status_code) + " " + r.text[:220])
+            except Exception as e:
+                LOG(ep + " err " + str(e)[:100])
+        write("result.txt", "probe selesai")
+        return
+
     if MODE == "activate":
         LOG("=== acc2 ACTIVATE email=" + EMAIL)
         c.open_home()
