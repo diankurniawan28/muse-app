@@ -11,3 +11,6 @@ Call log:
 [06:20:43] sent
 [06:21:53] dump len=29911
 [06:21:55] final push rc=0
+[06:26:49] === download run
+[06:27:13] links ["https://muse.ai/files/1522670254258765/1714396567140296/19dhdna1ox83ivphzjtwp16l/muse-paralel-v4.0.apk"]
+[06:27:13] widget len=5000
