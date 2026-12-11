@@ -6,3 +6,7 @@ Call log:
   - waiting for locator("textarea[aria-label=\"Message\"]") to be visible
 
 [06:14:49] final push rc=0
+[06:20:15] === run start
+[06:20:36] composer found: textarea[aria-label="Message"]
+[06:20:43] sent
+[06:21:53] dump len=29911
