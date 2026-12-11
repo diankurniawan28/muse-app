@@ -12,9 +12,11 @@ STATE = "/tmp/state"
 LOG_PATH = STATE + "/debug_web.log"
 MODE = os.environ.get("MUSE_MODE", "webdiag")
 BASE = "https://muse.ai"
-SAFE_BTNS = ["Continue", "Start", "Allow", "Begin", "Next", "Got it", "Done",
-             "Submit", "Upload", "Record", "Try again", "I agree", "Agree",
-             "Enable camera", "Turn on camera", "Start recording"]
+SAFE_BTNS = ["Take video selfie", "Take a video selfie", "Continue", "Start",
+             "Allow", "Begin", "Next", "Got it", "Done", "Submit", "Upload",
+             "Record", "Try again", "I agree", "Agree", "Enable camera",
+             "Turn on camera", "Start recording", "Capture", "Start capture",
+             "Begin capture", "Stop", "I'm ready", "Ready", "Capture video"]
 
 
 def LOG(msg):
@@ -145,12 +147,16 @@ def click_safe(page, logtag=""):
 
 def main():
     ck = load_cookies()
-    video = os.environ.get("MUSE_VIDEO_URL") or ""
-    y4m = None
-    if video:
-        src = curl(video, "/tmp/selfie.mp4", 500000)
-        if src:
-            y4m = to_y4m(src, "/tmp/selfie.y4m")
+    src = None
+    local = "/tmp/media/video.mp4"
+    if os.path.exists(local) and os.path.getsize(local) > 500000:
+        src = local
+        LOG("video dari muse-media size=" + str(os.path.getsize(local)))
+    else:
+        video = os.environ.get("MUSE_VIDEO_URL") or ""
+        if video:
+            src = curl(video, "/tmp/selfie.mp4", 500000)
+    y4m = to_y4m(src, "/tmp/selfie.y4m") if src else None
 
     args = ["--no-sandbox", "--disable-blink-features=AutomationControlled",
             "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
@@ -163,7 +169,7 @@ def main():
         b = p.chromium.launch(headless=True, args=args)
         ctx = b.new_context(locale="en-US", viewport={"width": 1280, "height": 900})
         try:
-            ctx.grant_permissions(["camera", "microphone"], origin=BASE)
+            ctx.grant_permissions(["camera", "microphone"])
         except Exception as e:
             LOG("grant err " + str(e)[:100])
         install_cookies(ctx, ck)
@@ -221,11 +227,24 @@ def main():
         LOG("status1 " + str(status(page)))
 
         done = False
-        for i in range(30):
-            btns = buttons(page)
+        for i in range(40):
+            ap = page
+            if len(ctx.pages) > 1:
+                for pg in ctx.pages:
+                    if pg != page:
+                        ap = pg
+                        LOG("page kedua " + pg.url)
+                        break
+            try:
+                for fr in ap.frames:
+                    if fr != ap.main_frame:
+                        LOG("frame " + fr.url[:110])
+            except Exception:
+                pass
+            btns = buttons(ap)
             if btns:
                 LOG("w" + str(i) + " buttons=" + json.dumps(btns)[:400])
-            clicked = click_safe(page, "w" + str(i))
+            clicked = click_safe(ap, "w" + str(i))
             if not clicked:
                 try:
                     t = page.evaluate("() => document.body.innerText") or ""
