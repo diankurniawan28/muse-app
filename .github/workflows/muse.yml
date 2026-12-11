@@ -17,14 +17,36 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
+      - name: Restore state
+        if: contains(steps.g.outputs.msg, '[muse]')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/state
+          key: muse-state-${{ github.run_id }}
+          restore-keys: muse-state-
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse]')
-        env:
-          MUSE_PASS: ${{ secrets.MUSE_PASS }}
         run: |
           pip install playwright > pip.log 2>&1 || true
           python -m playwright install --with-deps chromium > playwright.log 2>&1 || true
           python hatch_run.py > run.log 2>&1 || true
+      - name: Save state
+        if: contains(steps.g.outputs.msg, '[muse]')
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/state
+          key: muse-state-${{ github.run_id }}
+      - name: Upload dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chat-dump
+          path: |
+            chat_dump.txt
+            chat.png
+            run.log
+          if-no-files-found: ignore
       - name: Commit
         if: always()
         run: |

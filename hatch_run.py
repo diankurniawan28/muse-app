@@ -20,32 +20,29 @@ def git_final(msg):
 
 STATE = "/tmp/state"
 PROFILE = STATE + "/museprof"
-TARBALL = STATE + "/state.tar.gz"
 
-def restore():
-    os.makedirs(STATE, exist_ok=True)
+def seed():
     if os.path.exists(STATE + "/cookies.json"):
+        LOG("state present")
         return True
-    r = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "env:MUSE_PASS", "-in", "state.bin", "-out", TARBALL], capture_output=True, text=True)
-    if r.returncode:
-        LOG("decrypt fail " + r.stderr[:200]); return False
-    with tarfile.open(TARBALL) as t: t.extractall(STATE)
-    return os.path.exists(STATE + "/cookies.json")
-
-def archive():
-    if os.path.isdir(PROFILE) and os.path.exists(STATE + "/cookies.json"):
-        with tarfile.open(TARBALL, "w:gz") as t:
-            t.add(PROFILE, arcname="museprof")
-            t.add(STATE + "/cookies.json", arcname="cookies.json")
-        r = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-salt", "-pbkdf2", "-iter", "200000", "-pass", "env:MUSE_PASS", "-in", TARBALL, "-out", "state.bin"], capture_output=True, text=True)
-        if r.returncode == 0:
-            return os.path.getsize("state.bin")
-    return -1
+    if os.path.exists("state.bin") and os.path.exists("seed_key.txt"):
+        pw = open("seed_key.txt").read().strip()
+        env = dict(os.environ, SEEDPASS=pw)
+        r = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "env:SEEDPASS", "-in", "state.bin", "-out", "/tmp/seed.tar.gz"], capture_output=True, text=True, env=env)
+        if r.returncode:
+            LOG("decrypt fail " + r.stderr[:200]); return False
+        os.makedirs(STATE, exist_ok=True)
+        with tarfile.open("/tmp/seed.tar.gz") as t: t.extractall(STATE)
+        os.remove("state.bin"); os.remove("seed_key.txt")
+        LOG("seeded from state.bin")
+        return os.path.exists(STATE + "/cookies.json")
+    LOG("no state, no seed")
+    return False
 
 LOG("=== run start")
-if not restore():
-    write("result.txt", "restore_failed")
-    git_final("state: restore failed")
+if not seed():
+    write("result.txt", "seed_needed")
+    git_final("state: seed needed")
 else:
     cookies = json.load(open(STATE + "/cookies.json"))
     ck = [{"name": x["name"], "value": x["value"], "domain": x["domain"], "path": x.get("path") or "/"} for x in cookies["cookies"] if "muse" in (x.get("domain") or "")]
@@ -55,7 +52,6 @@ else:
            "yang lebih bersih, modern, dan enak dipakai di HP. Setelah selesai, build APK barunya, kirim ke chat ini, "
            "dan tulis ringkasan apa saja yang berubah.")
 
-    out = {}
     try:
         with sync_playwright() as p:
             ctx = p.chromium.launch_persistent_context(PROFILE, headless=True, args=["--no-sandbox", "--disable-blink-features=AutomationControlled"], locale="en-US", viewport={"width": 1440, "height": 900})
@@ -80,15 +76,11 @@ else:
             txt = page.evaluate("() => document.body.innerText")
             write("chat_dump.txt", txt)
             page.screenshot(path="chat.png")
-            out["len"] = len(txt)
+            write("result.txt", json.dumps({"len": len(txt)}))
             LOG("dump len=" + str(len(txt)))
             ctx.close()
-        LOG("profile size=" + str(archive()))
-        write("result.txt", json.dumps(out))
         git_final("state: done")
     except Exception as e:
         LOG("ERR " + type(e).__name__ + " " + str(e)[:400])
         write("result.txt", "error")
-        try: archive()
-        except Exception: pass
         git_final("state: error")
