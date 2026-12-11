@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, time, tarfile
+import base64, json, os, subprocess, sys, time, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 
@@ -36,27 +36,9 @@ def close_modals(page):
                 except Exception:
                     pass
 
-def find_composer(page, timeout_s=60):
-    deadline = time.time() + timeout_s
-    while time.time() < deadline:
-        for sel in ('textarea[aria-label="Message"]', "textarea", '[contenteditable="true"]'):
-            try:
-                loc = page.locator(sel).first
-                if loc.count() and loc.is_visible():
-                    return loc, sel
-            except Exception:
-                pass
-        page.wait_for_timeout(2000)
-    return None, None
-
-LOG("=== run start")
+LOG("=== download run")
 cookies = json.load(open(STATE + "/cookies.json"))
 ck = [{"name": x["name"], "value": x["value"], "domain": x["domain"], "path": x.get("path") or "/"} for x in cookies["cookies"] if "muse" in (x.get("domain") or "")]
-
-MSG = ("Lanjutkan ganti UI dan UX aplikasi multi-profil Muse yang kamu bikin tadi. Rombak total tampilannya, "
-       "bukan cuma ganti warna: ganti tata letak, gaya visual, animasi, dan alur pemakaiannya jadi versi baru "
-       "yang lebih bersih, modern, dan enak dipakai di HP. Setelah selesai, build APK barunya, kirim ke chat ini, "
-       "dan tulis ringkasan apa saja yang berubah.")
 
 try:
     with sync_playwright() as p:
@@ -66,32 +48,27 @@ try:
         page.goto("https://muse.ai/", wait_until="domcontentloaded", timeout=90000)
         page.wait_for_timeout(20000)
         close_modals(page)
-        loc, sel = find_composer(page)
-        if not loc:
-            info = page.evaluate("() => ({url: location.href, title: document.title, text: (document.body ? document.body.innerText.slice(0, 800) : '')})")
-            LOG("no composer " + json.dumps(info)[:800])
-            page.screenshot(path="chat.png")
-            write("result.txt", "no_composer")
-            git_final("state: no composer")
-            sys.exit(0)
-        LOG("composer found: " + sel)
-        try:
-            loc.click(force=True, timeout=8000)
-        except Exception:
-            page.evaluate("() => { const t = document.querySelector('textarea'); if (t) t.focus(); }")
-        page.keyboard.type(MSG, delay=15)
-        page.wait_for_timeout(800)
-        page.keyboard.press("Enter")
-        LOG("sent")
-        page.wait_for_timeout(70000)
-        txt = page.evaluate("() => document.body.innerText")
-        write("chat_dump.txt", txt)
-        page.screenshot(path="chat.png")
-        write("result.txt", json.dumps({"len": len(txt)}))
-        LOG("dump len=" + str(len(txt)))
+        page.wait_for_timeout(3000)
+
+        info = page.evaluate("""() => {
+          const out = {links: [], widget: null, widgets: 0};
+          document.querySelectorAll('a[href]').forEach(a => {
+            const h = a.href || '';
+            if (h.includes('.apk') || h.includes('.zip') || h.startsWith('blob:') || h.includes('download')) out.links.push(h.slice(0, 300));
+          });
+          const els = [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent && e.textContent.trim() === 'muse-paralel-v4.0.apk');
+          if (els.length) {
+            let p = els[0];
+            for (let i = 0; i < 7 && p.parentElement; i++) p = p.parentElement;
+            out.widget = p.outerHTML.slice(0, 5000);
+          }
+          return out;
+        }""")
+        LOG("links " + json.dumps(info.get("links"))[:1200])
+        write("widget.html", info.get("widget") or "none")
+        LOG("widget len=" + str(len(info.get("widget") or "")))
         ctx.close()
-    git_final("state: done")
 except Exception as e:
     LOG("ERR " + type(e).__name__ + " " + str(e)[:400])
     write("result.txt", "error")
-    git_final("state: error")
+git_final("state: inspected")

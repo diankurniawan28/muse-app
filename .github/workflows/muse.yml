@@ -46,6 +46,8 @@ jobs:
             chat_dump.txt
             chat.png
             run.log
+            *.apk
+            *.zip
           if-no-files-found: ignore
       - name: Commit
         if: always()
