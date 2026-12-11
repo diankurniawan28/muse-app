@@ -280,6 +280,39 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "jsdump2":
+        LOG("=== jsdump2 cari chunk onboarding")
+        import re as _re
+        pages = ["/hatch", "/hatch/onboarding", "/onboarding/age-verification",
+                 "/age-verification", "/verify-age", "/ntm", "/signup", "/welcome",
+                 "/create", "/start", "/hatch/age-verification", "/?onboarding=age"]
+        hits = []
+        seen = set()
+        for pg in pages:
+            try:
+                r = c.s.get(BASE + pg, impersonate=c.fp, headers=c._h(HEADERS_HTML), timeout=30)
+            except Exception as e:
+                LOG(pg + " err " + str(e)[:60])
+                continue
+            LOG(pg + " " + str(r.status_code) + " len=" + str(len(r.text)))
+            if r.status_code != 200 or len(r.text) < 5000:
+                continue
+            for u in set(_re.findall(r"/_next/static/immutable/[A-Za-z0-9_./~-]+\.js", r.text)):
+                if u in seen:
+                    continue
+                seen.add(u)
+                try:
+                    js = c.s.get(BASE + u, impersonate=c.fp, timeout=30).text
+                except Exception:
+                    continue
+                for kw in ("age-verification", "age_verification", "SELFIE_VIDEO", "selfie"):
+                    if kw in js and "verification" in js:
+                        hits.append(u)
+                        break
+        LOG("pages scanned=" + str(len(pages)) + " chunks=" + str(len(seen)) + " hits=" + str(len(hits)))
+        write("result.txt", "\n".join(sorted(set(hits)))[:4000] or "no hits")
+        return
+
     if MODE == "jsdump":
         LOG("=== jsdump route chunks")
         mu = os.environ.get("MUSE_MEDIA_URL")
