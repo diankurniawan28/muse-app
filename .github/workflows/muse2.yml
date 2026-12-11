@@ -17,7 +17,9 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
-          if echo "$MSG" | grep -qi "age3test"; then
+          if echo "$MSG" | grep -qi "age4test"; then
+            echo "mode=age4" >> "$GITHUB_OUTPUT"
+          elif echo "$MSG" | grep -qi "age3test"; then
             echo "mode=age3" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -qi "age2test"; then
             echo "mode=age2" >> "$GITHUB_OUTPUT"

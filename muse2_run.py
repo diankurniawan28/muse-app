@@ -343,6 +343,18 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "age4":
+        LOG("=== acc3 AGE4 email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        try:
+            t = c.accept_tos()
+            LOG("accept_tos " + str(t.status_code) + " " + t.text[:200])
+        except Exception as e:
+            LOG("accept_tos err " + str(e)[:120])
+        age_flow(c, None)
+        return
+
     if MODE == "age3":
         LOG("=== acc3 AGE3 login+pilih akun email=" + EMAIL)
         c.open_home()
