@@ -17,7 +17,9 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
-          if echo "$MSG" | grep -qi "probetest"; then
+          if echo "$MSG" | grep -qi "agetest"; then
+            echo "mode=age" >> "$GITHUB_OUTPUT"
+          elif echo "$MSG" | grep -qi "probetest"; then
             echo "mode=probe" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -qi "activetest"; then
             echo "mode=activate" >> "$GITHUB_OUTPUT"

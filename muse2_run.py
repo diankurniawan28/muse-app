@@ -280,6 +280,26 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "age":
+        LOG("=== acc3 AGE email=" + EMAIL)
+        c.open_home()
+        load_state(c)
+        try:
+            c.restart(resume=True)
+            LOG("csrf disegarkan")
+        except Exception as e:
+            LOG("restart err " + str(e)[:120])
+        status = c.s.get(BASE + "/api/hatch/age-verification/status",
+                         impersonate=c.fp, headers=c._h(HEADERS_GET))
+        LOG("status " + str(status.status_code) + " " + status.text[:300])
+        for body in ({}, {"method": "SELFIE"}, {"verification_method": "SELFIE"}):
+            r = c.s.post(BASE + "/api/hatch/age-verification/start", impersonate=c.fp,
+                         headers=c._auth_headers(), data=json.dumps(body))
+            LOG("start " + json.dumps(body) + " -> " + str(r.status_code) + " " + r.text[:500])
+            time.sleep(1)
+        write("result.txt", "age probe selesai")
+        return
+
     if MODE == "probe":
         LOG("=== acc3 PROBE email=" + EMAIL)
         c.open_home()
