@@ -185,7 +185,7 @@ def set_range(page, rng, label):
 
 
 def pick_range(txt, flip):
-    t = (txt or "").lower()
+    t = " ".join((txt or "").lower().split())
     if "to the right" in t:
         return ("LEFT" if flip else "RIGHT", R_LEFT if flip else R_RIGHT)
     if "to the left" in t:
@@ -302,7 +302,7 @@ def main():
             set_range(ap, rng, lbl)
 
             # atur skala wajah sesuai petunjuk framing
-            tl = (t or "").lower()
+            tl = " ".join((t or "").lower().split())
             nz = zoom
             if "move further away" in tl:
                 nz = max(0.45, zoom - 0.06)
@@ -316,6 +316,8 @@ def main():
             except Exception:
                 pass
 
+            LOG("hb i=" + str(i) + " lbl=" + lbl + " zoom=" + str(round(zoom, 2)) +
+                " len=" + str(len(t)) + " head=" + tl[:40])
             bt = buttons(ap)
             if bt:
                 LOG("w" + str(i) + " buttons=" + json.dumps(bt)[:300])
