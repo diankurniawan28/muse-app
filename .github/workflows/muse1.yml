@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   peer:
-    if: contains(github.event.head_commit.message, '[muse1]')
+    if: contains(github.event.head_commit.message, '[muse1]') && !contains(github.event.head_commit.message, '[otp]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
