@@ -79,10 +79,10 @@ jobs:
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:
-          MUSE_EMAIL: james701890@gmail.com
-          MUSE_FIRST: James
-          MUSE_LAST: Pratama
-          MUSE_DOB: "1994-09-23"
+          MUSE_EMAIL: 10115503@hungtpt.site
+          MUSE_FIRST: Rian
+          MUSE_LAST: Saputra
+          MUSE_DOB: "1998-04-12"
           MUSE_FP: chrome136
           MUSE_MEDIA: /tmp/media
           MUSE_PHOTO_URL: https://litter.catbox.moe/s7lixy.jpg
