@@ -43,12 +43,21 @@ INIT_JS = r"""
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1280;
     const ctx = c.getContext('2d');
+    window.__feed.zoom = window.__feed.zoom || 0.9;
     const tick = () => {
       const r = window.__feed.range;
       if (r && (v.currentTime < r[0] - 0.01 || v.currentTime > r[1])) {
         try { v.currentTime = r[0]; } catch (e) {}
       }
-      try { ctx.drawImage(v, 0, 0, 720, 1280); } catch (e) {}
+      try {
+        const z = window.__feed.zoom || 0.9;
+        ctx.save();
+        ctx.filter = 'blur(24px)';
+        ctx.drawImage(v, 0, 0, 720, 1280);
+        ctx.restore();
+        const w = 720 * z, h = 1280 * z;
+        ctx.drawImage(v, 0, 0, 720, 1280, (720 - w) / 2, (1280 - h) / 2, w, h);
+      } catch (e) {}
       window.__feed.t = v.currentTime;
       window.__feed.frames = (window.__feed.frames || 0) + 1;
       requestAnimationFrame(tick);
@@ -268,6 +277,7 @@ def main():
         done = False
         flip = os.environ.get("MUSE_FLIP") == "1"
         last_lbl, same_since = "", time.time()
+        zoom = 0.9
         for i in range(90):
             ap = page
             if len(ctx.pages) > 1:
@@ -290,6 +300,21 @@ def main():
                 same_since = time.time()
                 LOG("flip arah jadi " + str(flip))
             set_range(ap, rng, lbl)
+
+            # atur skala wajah sesuai petunjuk framing
+            tl = (t or "").lower()
+            nz = zoom
+            if "move further away" in tl:
+                nz = max(0.45, zoom - 0.06)
+            elif "move closer" in tl:
+                nz = min(1.5, zoom + 0.06)
+            if abs(nz - zoom) > 1e-6:
+                zoom = nz
+                LOG("zoom -> " + str(round(zoom, 2)) + " (" + tl[:60].replace("\n", " ") + ")")
+            try:
+                ap.evaluate("(z) => { window.__feed.zoom = z; }", zoom)
+            except Exception:
+                pass
 
             bt = buttons(ap)
             if bt:
