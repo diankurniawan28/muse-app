@@ -17,7 +17,9 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
-          if echo "$MSG" | grep -qi "cek4"; then
+          if echo "$MSG" | grep -qi "cek5"; then
+            echo "mode=cek5" >> "$GITHUB_OUTPUT"
+          elif echo "$MSG" | grep -qi "cek4"; then
             echo "mode=cek4" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -qi "webdiag"; then
             echo "mode=webdiag" >> "$GITHUB_OUTPUT"
@@ -125,6 +127,7 @@ jobs:
             result.txt
             debug2.log
             web_home.txt
+            home4.html
             web_home.png
             web_onboarding.txt
             web_onboarding.png

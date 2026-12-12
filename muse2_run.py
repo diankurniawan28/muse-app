@@ -455,8 +455,48 @@ def probe4(c):
     write("result.txt", json.dumps(out))
     LOG("probe4 selesai")
 
+def probe5(c):
+    """Baca status akun apa adanya: registration_state, account_status, teks halaman /."""
+    import re as _re
+    LOG("=== probe5 email=" + EMAIL)
+    c.open_home()
+    load_state(c)
+    try:
+        r = c.s.post(BASE + "/api/auth/native/restart", impersonate=c.fp,
+                     headers=c._h(HEADERS_JSON), data=json.dumps({"resume": True}))
+        d = r.json() or {}
+        if d.get("csrf_token"):
+            c.csrf = d["csrf_token"]
+        accs = d.get("saved_accounts") or d.get("accounts") or []
+        clean = []
+        for a in accs:
+            b = {k: v for k, v in a.items() if k != "profile_pic_url"}
+            profs = b.get("profiles")
+            if isinstance(profs, list):
+                b["profiles"] = [{"platform": p.get("platform"), "name": p.get("display_name")}
+                                 for p in profs if isinstance(p, dict)]
+            clean.append(b)
+        LOG("restart " + str(r.status_code) + " state=" + str(d.get("registration_state")) +
+            " accounts=" + json.dumps(clean)[:900])
+        LOG("restart keys=" + ",".join(sorted(d.keys()))[:400])
+    except Exception as e:
+        LOG("restart err " + type(e).__name__ + ": " + str(e)[:160])
+    h = c.open_home()
+    body = h.text
+    open("home4.html", "w").write(body[:300000])
+    txt = _re.sub(r"<script.*?</script>", " ", body, flags=_re.S)
+    txt = _re.sub(r"<style.*?</style>", " ", txt, flags=_re.S)
+    txt = _re.sub(r"<[^>]+>", " ", txt)
+    txt = _re.sub(r"\s+", " ", txt)
+    LOG("home text: " + txt[:1200])
+    write("result.txt", json.dumps({"state": "probe5", "home_len": len(body)}))
+
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "cek5":
+        probe5(c)
+        return
+
     if MODE == "cek4":
         probe4(c)
         return
