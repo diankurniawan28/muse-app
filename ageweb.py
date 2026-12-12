@@ -50,7 +50,7 @@ def to_y4m(src, dst, w=480):
             LOG("no ffmpeg: " + str(e)[:120])
     if not exe:
         return None
-    vf = ("scale=iw*0.55:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,"
+    vf = ("scale=iw*0.7:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,"
           "scale=%d:-2,format=yuv420p" % w)
     r = subprocess.run([exe, "-y", "-i", src, "-vf", vf,
                         "-r", "15", "-an", dst],
