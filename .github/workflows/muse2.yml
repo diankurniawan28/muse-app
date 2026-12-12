@@ -64,7 +64,15 @@ jobs:
         run: |
           git clone --depth=1 "https://x-access-token:${{ secrets.MUSE_MEDIA_TOKEN }}@github.com/diankurniawan28/muse-media.git" /tmp/media >/dev/null 2>&1 || true
           ls /tmp/media | head -5 || true
-          gh api -H "Accept: application/octet-stream" /repos/diankurniawan28/muse-app/releases/assets/867934207 > /tmp/selfie.mp4 2>/dev/null || true
+          REL_ID=$(gh api "/repos/diankurniawan28/muse-app/releases?per_page=20" \
+            --jq '.[] | select(.tag_name=="hold-muse-media") | .id' 2>/dev/null | head -1)
+          echo "release id=$REL_ID"
+          AID=$(gh api "/repos/diankurniawan28/muse-app/releases/$REL_ID/assets" \
+            --jq '.[] | select(.name=="selfie.mp4") | .id' 2>/dev/null | head -1)
+          echo "asset id=$AID"
+          if [ -n "$AID" ]; then
+            gh api -H "Accept: application/octet-stream" /repos/diankurniawan28/muse-app/releases/assets/$AID > /tmp/selfie.mp4 2>/dev/null || true
+          fi
           ls -la /tmp/selfie.mp4 2>/dev/null || true
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')

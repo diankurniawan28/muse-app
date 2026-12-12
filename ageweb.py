@@ -50,10 +50,28 @@ def to_y4m(src, dst, w=480):
             LOG("no ffmpeg: " + str(e)[:120])
     if not exe:
         return None
-    vf = ("scale=iw*0.7:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,"
-          "scale=%d:-2,format=yuv420p" % w)
+    dims = ""
+    pexe = which("ffprobe")
+    if pexe:
+        try:
+            probe = subprocess.run([pexe, "-v", "error", "-select_streams", "v:0",
+                                    "-show_entries", "stream=width,height",
+                                    "-of", "csv=p=0:s=x", src],
+                                   capture_output=True, text=True)
+            dims = (probe.stdout or "").strip().splitlines()[0] if probe.stdout else ""
+        except Exception as e:
+            LOG("probe err " + str(e)[:100])
+    LOG("src dims=" + dims)
+    if dims in ("720x1280", "1280x720"):
+        # sudah diframing manual: jangan kecilkan / jangan letterbox
+        vf = "format=yuv420p"
+        fps = "30"
+    else:
+        vf = ("scale=iw*0.7:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,"
+              "scale=%d:-2,format=yuv420p" % w)
+        fps = "15"
     r = subprocess.run([exe, "-y", "-i", src, "-vf", vf,
-                        "-r", "15", "-an", dst],
+                        "-r", fps, "-an", dst],
                        capture_output=True, text=True)
     size = os.path.getsize(dst) if os.path.exists(dst) else -1
     LOG("ffmpeg rc=" + str(r.returncode) + " size=" + str(size))
