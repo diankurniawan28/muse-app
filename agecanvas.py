@@ -233,7 +233,7 @@ def main():
 
         page.on("response", on_resp)
         txt = ""
-        for attempt in range(3):
+        for attempt in range(5):
             if attempt == 0:
                 page.goto(BASE, wait_until="domcontentloaded", timeout=90000)
             else:
@@ -245,12 +245,16 @@ def main():
             txt = (page.evaluate("() => document.body.innerText") or "").lower()
             if "confirm your age" in txt:
                 break
+            if "429" in str(status(page)):
+                LOG("429 saat load, jeda 60s")
+                page.wait_for_timeout(60000)
+                continue
             if "waitlist" in txt:
                 LOG("waitlist, coba lagi")
                 page.wait_for_timeout(20000)
                 continue
             LOG("layar lain, ulangi")
-            page.wait_for_timeout(15000)
+            page.wait_for_timeout(45000 if attempt else 15000)
 
         if "confirm your age" not in txt:
             save_cookies(ctx)
