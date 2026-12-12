@@ -18,10 +18,10 @@ SAFE_BTNS = ["Take video selfie", "Take a video selfie", "Continue", "Start",
              "Ready"]
 
 # rentang detik di video sumber
-R_NEUTRAL = (5.2, 6.5)
-R_RIGHT = (1.25, 2.85)
-R_UP = (3.05, 4.85)
-R_LEFT = (6.7, 8.4)
+R_NEUTRAL = (5.2, 6.6)
+R_RIGHT = (0.75, 2.9)
+R_UP = (2.55, 4.9)
+R_LEFT = (6.15, 8.45)
 
 INIT_JS = r"""
 (() => {
@@ -278,7 +278,9 @@ def main():
         flip = os.environ.get("MUSE_FLIP") == "1"
         last_lbl, same_since = "", time.time()
         zoom = 0.9
-        for i in range(90):
+        last_rng = None
+        last_text = ""
+        for i in range(200):
             ap = page
             if len(ctx.pages) > 1:
                 for pg in ctx.pages:
@@ -299,10 +301,15 @@ def main():
                 lbl, rng = pick_range(t, flip)
                 same_since = time.time()
                 LOG("flip arah jadi " + str(flip))
-            set_range(ap, rng, lbl)
+            if rng != last_rng:
+                set_range(ap, rng, lbl)
+                last_rng = rng
 
             # atur skala wajah sesuai petunjuk framing
             tl = " ".join((t or "").lower().split())
+            if tl != last_text:
+                LOG("prompt: " + tl[:120])
+                last_text = tl
             nz = zoom
             if "move further away" in tl:
                 nz = max(0.45, zoom - 0.06)
@@ -332,7 +339,7 @@ def main():
             except Exception:
                 pass
 
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(400)
             st = str(status(page))
             if any(s in st for s in ('"state":"PENDING"', '"state":"VERIFIED"',
                                      '"state":"APPROVED"', '"state":"PROCESSING"',
