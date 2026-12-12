@@ -1,1 +1,1 @@
-error: MuseError: register-completion gagal di semua varian
+error: MuseError: confirm-otp 400: {"type":"invalidCode","title":"コードが無効なものです","detail":"コードが無効です。もう一度お試しください。","display_detail":"コードが無効です。もう一度お試しください。","s
