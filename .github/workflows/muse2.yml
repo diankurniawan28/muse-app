@@ -59,9 +59,13 @@ jobs:
       - name: Media
         if: contains(steps.g.outputs.msg, '[muse2]')
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git clone --depth=1 "https://x-access-token:${{ secrets.MUSE_MEDIA_TOKEN }}@github.com/diankurniawan28/muse-media.git" /tmp/media >/dev/null 2>&1 || true
           ls /tmp/media | head -5 || true
+          gh api -H "Accept: application/octet-stream" /repos/diankurniawan28/muse-app/releases/assets/867934207 > /tmp/selfie.mp4 2>/dev/null || true
+          ls -la /tmp/selfie.mp4 2>/dev/null || true
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:

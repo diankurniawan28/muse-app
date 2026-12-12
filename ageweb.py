@@ -152,6 +152,9 @@ def main():
     if os.path.exists(local) and os.path.getsize(local) > 500000:
         src = local
         LOG("video dari muse-media size=" + str(os.path.getsize(local)))
+    elif os.path.exists("/tmp/selfie.mp4") and os.path.getsize("/tmp/selfie.mp4") > 500000:
+        src = "/tmp/selfie.mp4"
+        LOG("video dari /tmp/selfie.mp4 size=" + str(os.path.getsize(src)))
     else:
         cands = [
             os.environ.get("MUSE_VIDEO_URL") or "",
