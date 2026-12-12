@@ -196,6 +196,11 @@ def pick_range(txt, flip):
 
 
 def main():
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        open(LOG_PATH, "w").close()
+    except Exception:
+        pass
     if not os.path.exists(SRC) or os.path.getsize(SRC) < 100000:
         write("result.txt", "src video belum ada")
         return
@@ -230,21 +235,24 @@ def main():
                 LOG("RESP " + str(r.status) + " " + r.url.replace(BASE, "")[:90] + " " + body)
 
         page.on("response", on_resp)
-        page.goto(BASE, wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(9000)
-        dump(page, "canv_0")
-        LOG("status0 " + str(status(page)))
-
-        txt = (page.evaluate("() => document.body.innerText") or "").lower()
-        if "confirm your age" not in txt:
-            LOG("layar verifikasi tidak muncul")
-            try:
-                page.goto(BASE + "/access/verification", wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(6000)
-                dump(page, "canv_direct")
-                txt = (page.evaluate("() => document.body.innerText") or "").lower()
-            except Exception as e:
-                LOG("direct err " + str(e)[:100])
+        txt = ""
+        for attempt in range(6):
+            if attempt == 0:
+                page.goto(BASE, wait_until="domcontentloaded", timeout=90000)
+            else:
+                page.goto(BASE + "/access/verification", wait_until="domcontentloaded",
+                          timeout=90000)
+            page.wait_for_timeout(7000 if attempt == 0 else 5000)
+            dump(page, "canv_%d" % attempt)
+            LOG("status0 " + str(status(page)))
+            txt = (page.evaluate("() => document.body.innerText") or "").lower()
+            if "confirm your age" in txt:
+                break
+            if "waitlist" in txt:
+                LOG("waitlist, coba lagi")
+                page.wait_for_timeout(12000)
+                continue
+            LOG("layar lain, ulangi")
 
         if "confirm your age" not in txt:
             save_cookies(ctx)
