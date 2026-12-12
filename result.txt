@@ -1,1 +1,1 @@
-probe selesai
+error: MuseError: register-completion gagal di semua varian
