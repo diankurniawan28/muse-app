@@ -1,1 +1,1 @@
-error: MuseError: confirm-otp 400: {"type":"invalidCode","title":"認証情報が無効です","detail":"別のコードをリクエストして、もう一度実行してください","display_detail":"別のコードをリクエストして、もう一度実行して
+otp_timeout
