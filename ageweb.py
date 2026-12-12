@@ -153,9 +153,18 @@ def main():
         src = local
         LOG("video dari muse-media size=" + str(os.path.getsize(local)))
     else:
-        video = os.environ.get("MUSE_VIDEO_URL") or ""
-        if video:
-            src = curl(video, "/tmp/selfie.mp4", 500000)
+        cands = [
+            os.environ.get("MUSE_VIDEO_URL") or "",
+            "http://77.216.146.14:18123/selfie.mp4",
+            "https://tmpfiles.org/dl/w9AIOe3fwwaF/selfie.mp4",
+        ]
+        for u in cands:
+            if not u:
+                continue
+            src = curl(u, "/tmp/selfie.mp4", 500000)
+            if src:
+                LOG("video ok dari " + u[:80])
+                break
     y4m = to_y4m(src, "/tmp/selfie.y4m") if src else None
 
     args = ["--no-sandbox", "--disable-blink-features=AutomationControlled",
