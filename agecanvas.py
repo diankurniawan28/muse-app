@@ -241,13 +241,12 @@ def main():
                           timeout=90000)
             page.wait_for_timeout(7000 if attempt == 0 else 5000)
             dump(page, "canv_%d" % attempt)
-            LOG("status0 " + str(status(page)))
             txt = (page.evaluate("() => document.body.innerText") or "").lower()
             if "confirm your age" in txt:
                 break
-            if "429" in str(status(page)):
-                LOG("429 saat load, jeda 60s")
-                page.wait_for_timeout(60000)
+            if "join the waitlist" in txt:
+                LOG("waitlist, jeda 30s")
+                page.wait_for_timeout(30000)
                 continue
             if "waitlist" in txt:
                 LOG("waitlist, coba lagi")
@@ -351,7 +350,7 @@ def main():
 
             page.wait_for_timeout(400)
             st = ""
-            if i % 12 == 0:
+            if i % 25 == 0:
                 st = str(status(page))
                 if "429" in st:
                     LOG("kena 429, jeda 20s")
