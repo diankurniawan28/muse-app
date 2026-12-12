@@ -405,6 +405,10 @@ def after_otp(c, code):
 
 def main():
     c = MuseClient(impersonate=FP, lang="ja")
+    if MODE == "cek4":
+        probe4(c)
+        return
+
     if MODE == "age5":
         LOG("=== acc3 AGE5 unggah email=" + EMAIL)
         age5(c)
@@ -677,3 +681,55 @@ finally:
         LOG("push rc=" + str(p.returncode))
     except Exception as e:
         LOG("commit err " + type(e).__name__ + " " + str(e)[:200])
+
+# ---- probe4: cek status hatch akun 4 tanpa ubah apa pun -------------
+def probe4(c):
+    LOG("=== probe4 email=" + EMAIL)
+    c.open_home()
+    load_state(c)
+    try:
+        c.restart(resume=True)
+        LOG("restart resume ok csrf=" + str(bool(c.csrf)))
+    except Exception as e:
+        LOG("restart err " + str(e)[:120])
+    out = {}
+    for name, url, hdrs in (
+        ("invite", "/api/hatch/invite", c._h(HEADERS_GET)),
+        ("invite_auth", "/api/hatch/invite", c._auth_headers()),
+        ("age_status", "/api/hatch/age-verification/status", c._h(HEADERS_GET)),
+        ("hatch_root", "/api/hatch/", c._h(HEADERS_GET)),
+        ("me", "/api/hatch/me", c._h(HEADERS_GET)),
+    ):
+        try:
+            r = c.s.get(BASE + url, impersonate=c.fp, headers=hdrs)
+            LOG("GET " + name + " " + str(r.status_code) + " " + r.text[:220])
+            out[name] = r.status_code
+        except Exception as e:
+            LOG("GET " + name + " err " + type(e).__name__ + ": " + str(e)[:100])
+    for label, hdrs in (("plain", c._h(HEADERS_JSON)), ("auth", c._auth_headers())):
+        try:
+            r = c.s.post(BASE + "/api/hatch/accept-tos", impersonate=c.fp, headers=hdrs,
+                         data=json.dumps({"saw_meta_ai_tos": False,
+                                          "client_request_timestamp": str(int(time.time())),
+                                          "entry_point": "web_onboarding_flow",
+                                          "nux_type": "ROW",
+                                          "disclosure_version": "HATCH_ROW_v0",
+                                          "disclosure_text": DISCLOSURE_TEXT_JA}))
+            LOG("tos[" + label + "] " + str(r.status_code) + " " + r.text[:200])
+        except Exception as e:
+            LOG("tos[" + label + "] err " + str(e)[:100])
+    try:
+        h = c.open_home()
+        body = h.text
+        LOG("home len=" + str(len(body)) + " waitlist=" + str("waitlist" in body.lower()) +
+            " age=" + str("age" in body.lower()))
+        for kw in ("waitlist", "not available", "age", "verify", "selfie", "hatch"):
+            if kw in body.lower():
+                LOG("home kw " + kw)
+        open("/tmp/home4.html", "w").write(body[:200000])
+        import shutil
+        shutil.copy("/tmp/home4.html", "home4.html")
+    except Exception as e:
+        LOG("home err " + str(e)[:120])
+    write("result.txt", json.dumps(out))
+    LOG("probe4 selesai")

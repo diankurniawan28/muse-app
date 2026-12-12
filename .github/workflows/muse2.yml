@@ -17,7 +17,9 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           echo "msg=$MSG" >> "$GITHUB_OUTPUT"
-          if echo "$MSG" | grep -qi "webdiag"; then
+          if echo "$MSG" | grep -qi "cek4"; then
+            echo "mode=cek4" >> "$GITHUB_OUTPUT"
+          elif echo "$MSG" | grep -qi "webdiag"; then
             echo "mode=webdiag" >> "$GITHUB_OUTPUT"
           elif echo "$MSG" | grep -qi "webcanv"; then
             echo "mode=webcanv" >> "$GITHUB_OUTPUT"
