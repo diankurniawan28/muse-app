@@ -79,7 +79,7 @@ jobs:
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:
-          MUSE_EMAIL: ilhamwijaya22668@gmail.com
+          MUSE_EMAIL: ks4286642@gmail.com
           MUSE_FIRST: Ilham
           MUSE_LAST: Wijaya
           MUSE_DOB: "1999-07-14"
