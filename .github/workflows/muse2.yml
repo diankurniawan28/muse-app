@@ -79,6 +79,7 @@ jobs:
       - name: Run
         if: contains(steps.g.outputs.msg, '[muse2]')
         env:
+          MUSE_REFRESH: "1500"
           MUSE_EMAIL: ks4286642@gmail.com
           MUSE_FIRST: Ilham
           MUSE_LAST: Wijaya

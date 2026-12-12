@@ -182,7 +182,7 @@ def probe_state(c):
     LOG("probe " + json.dumps(out)[:400])
     return out
 
-def wait_code(c, total=1200, refresh_after=420):
+def wait_code(c, total=int(os.environ.get("MUSE_POLL", "1200")), refresh_after=int(os.environ.get("MUSE_REFRESH", "420"))):
     """Tunggu otp2.txt. Kalau csrf mendekati kedaluwarsa, restart+send_otp ulang."""
     sent_at = time.time()
     start = time.time()
