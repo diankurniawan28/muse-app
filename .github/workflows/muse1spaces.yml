@@ -1,0 +1,35 @@
+name: muse1spaces
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  spaces:
+    if: contains(github.event.head_commit.message, '[spaces1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Browser
+        run: |
+          python -m pip install --quiet curl_cffi playwright
+          python -m playwright install --with-deps chromium
+      - name: Run
+        env:
+          MUSE_EMAIL: raven112390@gmail.com
+          MUSE_FP: chrome136
+        run: python muse1_spaces.py > run4.log 2>&1 || true
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse1spaces-log
+          path: |
+            run4.log
+            result.txt
+            page_*.txt
+            page_*.png
+          if-no-files-found: ignore
