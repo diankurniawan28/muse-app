@@ -43,18 +43,15 @@ INIT_JS = r"""
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1280;
     const ctx = c.getContext('2d');
-    window.__feed.zoom = window.__feed.zoom || 0.9;
+    window.__feed.zoom = window.__feed.zoom || 1.0;
     const tick = () => {
       const r = window.__feed.range;
       if (r && (v.currentTime < r[0] - 0.01 || v.currentTime > r[1])) {
         try { v.currentTime = r[0]; } catch (e) {}
       }
       try {
-        const z = window.__feed.zoom || 0.9;
-        ctx.save();
-        ctx.filter = 'blur(24px)';
-        ctx.drawImage(v, 0, 0, 720, 1280);
-        ctx.restore();
+        const z = window.__feed.zoom || 1.0;
+        v.playbackRate = window.__feed.rate || 0.8;
         const w = 720 * z, h = 1280 * z;
         ctx.drawImage(v, 0, 0, 720, 1280, (720 - w) / 2, (1280 - h) / 2, w, h);
       } catch (e) {}
@@ -283,9 +280,9 @@ def main():
             LOG("klik selfie err " + str(e)[:140])
 
         done = False
-        flip = os.environ.get("MUSE_FLIP") == "1"
+        flip = os.environ.get("MUSE_FLIP", "1") != "0"
         last_lbl, same_since = "", time.time()
-        zoom = 0.9
+        zoom = 1.0
         last_rng = None
         last_text = ""
         for i in range(200):
@@ -319,8 +316,8 @@ def main():
                 LOG("prompt: " + tl[:120])
                 last_text = tl
             nz = zoom
-            if "move further away" in tl:
-                nz = max(0.45, zoom - 0.06)
+            if "whole face is visible" in tl or "move further away" in tl:
+                nz = max(0.7, zoom - 0.04)
             elif "move closer" in tl:
                 nz = min(1.5, zoom + 0.06)
             if abs(nz - zoom) > 1e-6:
