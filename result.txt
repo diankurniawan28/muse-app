@@ -1,1 +1,22 @@
-{"id":"chatcmpl-c7e9985e6fc148a08fe5f78e","object":"chat.completion","created":1797095303,"model":"muse-chat","service_tier":"default","system_fingerprint":"muse2api","choices":[{"index":0,"message":{"role":"assistant","content":"halo dari gateway.","refusal":null,"annotations":[],"audio":null},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":13,"completion_tokens":4,"total_tokens":17,"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0},"completion_tokens_details":{"reasoning_tokens":0,"audio_tokens":0,"accepted_prediction_tokens":0,"rejected_prediction_tokens":0}}}
+Catatan Pengiriman Udang Hias
+
+1. Siapkan udang sebelum dikemas
+- Puasakan udang 24–48 jam sebelum pengiriman agar kotoran dan amonia di kantong berkurang.
+- Pilih udang yang aktif dan sehat; hindari udang yang baru molting, lemah, atau tampak sakit.
+- Gunakan air dari akuarium asal yang sudah stabil, bukan air keran baru atau air dengan parameter yang jauh berbeda.
+- Tangkap udang secara perlahan untuk mengurangi stres dan cedera.
+
+2. Kemas dengan oksigen dan ruang yang cukup
+- Isi kantong dengan sekitar sepertiga air dan dua pertiga oksigen murni, atau gunakan kantong breather sesuai jumlah udang.
+- Jangan memasukkan terlalu banyak udang dalam satu kantong agar oksigen dan kualitas air tetap terjaga.
+- Tambahkan sedikit Java moss atau jaring plastik bersih sebagai tempat udang berpegangan selama perjalanan.
+- Ikat atau segel kantong dengan rapat, lalu masukkan ke kantong kedua untuk mencegah kebocoran.
+- Beri label jenis udang dan jumlahnya pada setiap kantong.
+
+3. Jaga suhu dan pilih waktu kirim tercepat
+- Masukkan kantong ke kotak styrofoam dengan koran atau bahan peredam agar tidak terguncang dan suhu lebih stabil.
+- Saat cuaca panas, tambahkan ice pack yang dibungkus kain atau koran dan dipisahkan dari kantong udang. Saat cuaca dingin, gunakan heat pack dengan cara yang sama.
+- Hindari kontak langsung antara ice pack atau heat pack dengan kantong udang.
+- Kirim pada awal minggu menggunakan layanan tercepat agar paket tidak tertahan selama akhir pekan.
+- Tulis label besar: “Hewan Hidup — Jangan Dibanting, Hindari Panas, Segera Antar.”
+- Beri tahu pembeli nomor resi dan perkiraan waktu tiba agar paket segera dibuka setelah diterima.

@@ -1,0 +1,13 @@
+[22:29:41] === team proof ===
+[22:29:44] OTP_SENT lico lico11190@gmail.com
+[22:32:58] lico state=None
+[22:32:58] lico cookies=6
+[22:33:00] lico add=200 {"account":{"id":"acc_c65b40449c","label":"lico","enabled":true,"status":"active","cookies":{"datr":"1sod...wyZm","hatch
+[22:33:03] OTP_SENT raven raven112390@gmail.com
+[22:40:50] raven state=None
+[22:40:50] raven cookies=6
+[22:40:52] raven add=200 {"account":{"id":"acc_202aa4478f","label":"raven","enabled":true,"status":"active","cookies":{"datr":"ncsd...Jns_","hatc
+[22:40:52] orchestrator start
+[22:41:23] orch rc=0
+[22:41:23] orch stderr: [chief] 1 tugas
+  [1/1] -> raven
