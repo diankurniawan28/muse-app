@@ -1,1 +1,1 @@
-error: MuseError: confirm-otp 400: {"type":"invalidCode","title":"コードが無効なものです","detail":"コードが無効です。もう一度お試しください。","display_detail":"コードが無効です。もう一度お試しください。","s
+{"email": "ks4286642@gmail.com", "state": "", "live": false, "vm": null, "at": "07:00:20"}
